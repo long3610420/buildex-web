@@ -20,7 +20,7 @@
               :type="loginMode === 'wallet' ? 'warning' : 'default'"
               @click="switchMode('wallet')"
             >
-              {{ $te('message.singIn.walletLogin') ? $t('message.singIn.walletLogin') : 'Connect Wallet Login' }}
+              {{ $t('message.singIn.walletLogin') }}
             </el-button>
           </div>
           <!--  账号 s-->
@@ -87,9 +87,20 @@
             </div>
           </div>
           <div class="mt45 mb50" v-if="loginMode === 'wallet'">
+            <div class="fz13 mb20 wallet-login-hint">
+              {{ $t('message.singIn.walletLoginHint') }}
+            </div>
             <el-button class="w100p mt20" @click="walletConnectLogin" type="warning" :loading="loading">
-              {{ $te('message.singIn.walletLogin') ? $t('message.singIn.walletLogin') : 'Connect Wallet Login' }}
+              {{ $t('message.singIn.walletLogin') }}
             </el-button>
+            <div class="flex lt fz12 mt20">
+              <div>{{ $t('message.singIn.noAccount') }}</div>
+              <div class="ml5 pr10">
+                <router-link target="_blank" rel="noopener" to="/emailRegister" class="modifyColor"
+                  >{{ $t('message.singIn.register') }}
+                </router-link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -111,7 +122,7 @@ import { Form } from 'element-ui'
 import Password from './Password.vue'
 import { Component, Vue, Watch } from 'vue-property-decorator'
 import lottie from 'lottie-web'
-import { connectWalletWithWeb3Modal, disconnectWalletSession, signWalletLogin } from '@/utils/web3'
+import { loginWithWallet } from '@/utils/walletLogin'
 import cloneDeep from 'lodash/cloneDeep'
 import emailReg from '@/utils/email-reg'
 
@@ -226,6 +237,18 @@ export default class Login extends Vue {
     this.loginMode = mode
   }
 
+  walletLoginError(result: { cancelled?: boolean; code?: string; message?: string }) {
+    if (result.cancelled || result.code === 'cancelled' || result.code === 'signRejected') {
+      this.$toast.error(this.$t('message.singIn.walletLoginCancelled'))
+      return
+    }
+    if (result.code === 'unavailable') {
+      this.$toast.error(this.$t('message.singIn.walletLoginUnavailable'))
+      return
+    }
+    this.$toast.error(result.message || this.$t('message.singIn.walletLoginFailed'))
+  }
+
   async walletConnectLogin() {
     if (this.loading) {
       return
@@ -233,29 +256,15 @@ export default class Login extends Vue {
     this.loading = true
 
     try {
-      const address = await connectWalletWithWeb3Modal()
-      if (!address) {
-        this.loading = false
+      const result = await loginWithWallet(this.$store)
+      if (result.ok) {
+        let path: any = this.$route.query.path || 'home/1001044'
+        this.$router.push(path)
         return
       }
-
-      const { signature, message } = await signWalletLogin(address)
-      if (!signature) {
-        this.loading = false
-        return
-      }
-
-      const result = await userApi.walletLogin({
-        walletAddress: address,
-        sign: signature,
-        message,
-      })
-      this.onLoginSuccess(result)
-    } catch (err: any) {
-      this.loading = false
-      this.$toast.error(err?.message || 'Wallet login failed')
+      this.walletLoginError(result)
     } finally {
-      await disconnectWalletSession()
+      this.loading = false
     }
   }
 
@@ -318,5 +327,9 @@ export default class Login extends Vue {
 }
 .login-mode-switch .el-button {
     min-width: 140px;
+}
+.wallet-login-hint {
+    color: var(--headerUserColor, #909399);
+    line-height: 1.5;
 }
 </style>

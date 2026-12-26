@@ -31,7 +31,7 @@
           </router-link>
 
           <button v-if="!hasUserInfo" class="mobileMenuItem walletMobileBtn" type="button" @click="walletLogin">
-            {{ $te('message.singIn.walletLogin') ? $t('message.singIn.walletLogin') : 'Connect Wallet' }}
+            {{ $t('message.singIn.walletLogin') }}
           </button>
         </div>
       </transition>
@@ -44,7 +44,6 @@ import { Vue, Component, Watch } from 'vue-property-decorator';
 import { marketDefaults, isTradingPage } from '@/router/markets';
 import enumCode from '@/utils/enum';
 import OpenTypography from '@/components/open-typography.vue';
-import userApi from '@/serve/controller/user_controller';
 
 @Component({
   components: { OpenTypography },
@@ -121,6 +120,18 @@ export default class HeaderLink extends Vue {
     return this.screenWidth <= 768;
   }
 
+  walletLoginError(result: { cancelled?: boolean; code?: string; message?: string }) {
+    if (result.cancelled || result.code === 'cancelled' || result.code === 'signRejected') {
+      this.$toast.error(this.$t('message.singIn.walletLoginCancelled'));
+      return;
+    }
+    if (result.code === 'unavailable') {
+      this.$toast.error(this.$t('message.singIn.walletLoginUnavailable'));
+      return;
+    }
+    this.$toast.error(result.message || this.$t('message.singIn.walletLoginFailed'));
+  }
+
   async walletLogin() {
     if (this.walletLoginLoading) {
       return;
@@ -128,41 +139,16 @@ export default class HeaderLink extends Vue {
 
     this.walletLoginLoading = true;
 
-    let wallet: typeof import('@/utils/web3') | undefined;
     try {
-      wallet = await import(/* webpackChunkName: "wallet" */ '@/utils/web3');
-      const address = await wallet.connectWalletWithWeb3Modal();
-      if (!address) {
-        return;
-      }
-
-      const { signature, message } = await wallet.signWalletLogin(address);
-      if (!signature) {
-        return;
-      }
-
-      const result: any = await userApi.walletLogin({
-        walletAddress: address,
-        sign: signature,
-        message,
-      });
-
-      if (result && result.code === 1) {
-        const authorization =
-          result?.data?.loginInfo?.authorization || result?.data?.authorization || result?.data?.Authorization || '';
-        if (authorization) {
-          this.$store.commit('user/SET_COOKIE', authorization);
-        }
-        await this.$store.dispatch('user/SET_USER_INFO');
+      const { loginWithWallet } = await import(/* webpackChunkName: "wallet" */ '@/utils/walletLogin');
+      const result = await loginWithWallet(this.$store);
+      if (result.ok) {
         this.closeMobileMenu();
-      } else {
-        this.$toast.error((result && result.message) || 'Wallet login failed');
+        return;
       }
-    } catch (err: any) {
-      this.$toast.error(err?.message || 'Wallet login failed');
+      this.walletLoginError(result);
     } finally {
       this.walletLoginLoading = false;
-      await wallet?.disconnectWalletSession();
     }
   }
 }

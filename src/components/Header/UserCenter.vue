@@ -39,7 +39,7 @@
           @click="goWalletLogin"
           :loading="walletLoginLoading"
         >
-          {{ $te('message.singIn.walletLogin') ? $t('message.singIn.walletLogin') : 'Connect Wallet' }}
+          {{ $t('message.singIn.walletLogin') }}
         </el-button>
         <a :href="authLink('register')" target="_blank" rel="noopener" class="el-button el-button--info gradient-btn w80 h29 fz12">
           {{ $t('message.header.register') }}
@@ -50,7 +50,7 @@
           {{ $t('message.header.login') }}
         </a>
         <button type="button" class="plr10 login-link fz15 wallet-login-entry" @click="goWalletLogin">
-          {{ $te('message.singIn.walletLogin') ? $t('message.singIn.walletLogin') : 'Connect Wallet' }}
+          {{ $t('message.singIn.walletLogin') }}
         </button>
         <a :href="authLink('register')" target="_blank" rel="noopener" class="plr10 register-link fz15">
           <span class="el-button el-button--info gradient-btn w80 h29 fz12">{{ $t('message.header.register') }}</span>
@@ -271,47 +271,32 @@ export default class Header extends Vue {
     this.walletLogin();
   }
 
+  walletLoginError(result: { cancelled?: boolean; code?: string; message?: string }) {
+    if (result.cancelled || result.code === 'cancelled' || result.code === 'signRejected') {
+      this.$toast.error(this.$t('message.singIn.walletLoginCancelled'));
+      return;
+    }
+    if (result.code === 'unavailable') {
+      this.$toast.error(this.$t('message.singIn.walletLoginUnavailable'));
+      return;
+    }
+    this.$toast.error(result.message || this.$t('message.singIn.walletLoginFailed'));
+  }
+
   async walletLogin() {
     if (this.walletLoginLoading) {
       return;
     }
     this.walletLoginLoading = true;
 
-    let wallet: typeof import('@/utils/web3') | undefined;
     try {
-      wallet = await import(/* webpackChunkName: "wallet" */ '@/utils/web3');
-      const address = await wallet.connectWalletWithWeb3Modal();
-      if (!address) {
-        return;
+      const { loginWithWallet } = await import(/* webpackChunkName: "wallet" */ '@/utils/walletLogin');
+      const result = await loginWithWallet(this.$store);
+      if (!result.ok) {
+        this.walletLoginError(result);
       }
-
-      const { signature, message } = await wallet.signWalletLogin(address);
-      if (!signature) {
-        return;
-      }
-
-      const result: any = await userApi.walletLogin({
-        walletAddress: address,
-        sign: signature,
-        message,
-      });
-
-      if (result && result.code === 1) {
-        const authorization =
-          result?.data?.loginInfo?.authorization || result?.data?.authorization || result?.data?.Authorization || '';
-
-        if (authorization) {
-          this.$store.commit('user/SET_COOKIE', authorization);
-        }
-        await this.$store.dispatch('user/SET_USER_INFO');
-      } else {
-        this.$toast.error((result && result.message) || 'Wallet login failed');
-      }
-    } catch (err: any) {
-      this.$toast.error(err?.message || 'Wallet login failed');
     } finally {
       this.walletLoginLoading = false;
-      await wallet?.disconnectWalletSession();
     }
   }
 

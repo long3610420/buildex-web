@@ -763,6 +763,11 @@ let ZH = {
     userInviteUrl: '用户邀请链接',
     agentInviteUrl: '代理邀请链接',
     userInviteposter: '用户邀请海报',
+    walletLogin: '钱包登录',
+    walletLoginHint: '连接钱包并签名以验证身份，无需输入密码。',
+    walletLoginFailed: '钱包登录失败',
+    walletLoginCancelled: '已取消钱包登录',
+    walletLoginUnavailable: '钱包登录暂不可用，请稍后重试或使用账号登录。',
   },
 
   kLineType: {
