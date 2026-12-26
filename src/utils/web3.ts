@@ -23,7 +23,20 @@ type Web3ModalContext = {
   web3modal: Web3Modal;
 };
 
+export type WalletLoginMessageParams = {
+  address: string;
+  nonce: string;
+  issuedAt: string;
+  uri: string;
+};
+
 let cachedWeb3modalContext: Web3ModalContext | null = null;
+
+export const isWalletUserRejected = (error: any) => {
+  const code = error?.code ?? error?.data?.code;
+  const message = String(error?.message || error || '');
+  return code === 4001 || /reject|denied|cancel/i.test(message);
+};
 
 const signByWallet = async (address: string, message: string) => {
   if (typeof window.ethereum === 'undefined') {
@@ -64,20 +77,38 @@ export const validAddress = async ({ address, uid }) => {
   return { signature: null, address: null };
 };
 
-export const buildWalletLoginMessage = () => {
-  const ts = new Date().toISOString();
-  return `Login to buildex at ${ts}`;
+export const buildWalletLoginMessage = ({ address, nonce, issuedAt, uri }: WalletLoginMessageParams) => {
+  return [
+    'buildex wants you to sign in with your Ethereum account:',
+    address,
+    '',
+    'Sign this message to prove you own this wallet. This will not trigger a blockchain transaction or cost gas.',
+    '',
+    `URI: ${uri}`,
+    'Version: 1',
+    'Chain ID: 1',
+    `Nonce: ${nonce}`,
+    `Issued At: ${issuedAt}`,
+  ].join('\n');
 };
 
-export const signWalletLogin = async (address: string) => {
-  const message = buildWalletLoginMessage();
+export const signWalletLogin = async (address: string, message?: string) => {
+  const loginMessage = message || buildWalletLoginMessage({
+    address,
+    nonce: `${Date.now()}`,
+    issuedAt: new Date().toISOString(),
+    uri: typeof window !== 'undefined' ? window.location.origin : '',
+  });
 
   try {
-    return await signByConnectedWallet(address, message);
+    return await signByConnectedWallet(address, loginMessage);
   } catch (err: any) {
     try {
-      return await signByWallet(address, message);
+      return await signByWallet(address, loginMessage);
     } catch (fallbackErr: any) {
+      if (isWalletUserRejected(fallbackErr) || isWalletUserRejected(err)) {
+        throw fallbackErr || err;
+      }
       Message({
         message: 'Wallet sign failed',
         type: 'error',
@@ -87,6 +118,26 @@ export const signWalletLogin = async (address: string) => {
       return { signature: null, address, message: '' };
     }
   }
+};
+
+export const signWalletLoginMessage = async (address: string, message: string) => {
+  createWeb3modal();
+  try {
+    const signed = await signByConnectedWallet(address, message);
+    if (signed?.signature) {
+      return signed.signature as string;
+    }
+  } catch (err: any) {
+    if (isWalletUserRejected(err)) {
+      throw err;
+    }
+  }
+
+  const fallback = await signByWallet(address, message);
+  if (!fallback?.signature) {
+    throw new Error('Wallet sign failed');
+  }
+  return fallback.signature as string;
 };
 
 export const formatBalance = (rawBalance: string) => {
@@ -127,6 +178,15 @@ export const getWalletInfo = async () => {
     return;
   }
 };
+
+const connectInjectedWallet = async (): Promise<string | undefined> => {
+  if (typeof window.ethereum === 'undefined') {
+    return;
+  }
+  const accounts = await (window.ethereum as any).request({ method: 'eth_requestAccounts' });
+  return accounts && accounts[0];
+};
+
 export const wallent = () => {
   // let thiss = this
   // console.log(address)
@@ -176,18 +236,43 @@ export const createWeb3modal = () => {
 
 export const connectWalletWithWeb3Modal = async (): Promise<string | undefined> => {
   const { web3modal } = createWeb3modal();
+  const existing = getAccount().address;
+  if (existing) {
+    return existing;
+  }
 
-  return await new Promise((resolve) => {
+  return await new Promise((resolve, reject) => {
+    let opened = false;
     const unsubscribe = web3modal.subscribeModal((state) => {
-      if (!state.open) {
-        const address = getAccount().address;
-        unsubscribe();
-        resolve(address);
+      if (state.open) {
+        opened = true;
+        return;
       }
+      if (!opened) {
+        return;
+      }
+      unsubscribe();
+      resolve(getAccount().address);
     });
 
-    web3modal.openModal();
+    try {
+      web3modal.openModal();
+    } catch (err) {
+      unsubscribe();
+      reject(err);
+    }
   });
+};
+
+export const connectWalletForLogin = async (): Promise<string | undefined> => {
+  try {
+    return await connectWalletWithWeb3Modal();
+  } catch (err: any) {
+    if (isWalletUserRejected(err)) {
+      throw err;
+    }
+    return await connectInjectedWallet();
+  }
 };
 
 export const disconnectWalletSession = async () => {

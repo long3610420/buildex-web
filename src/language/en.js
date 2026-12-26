@@ -776,6 +776,10 @@ let EN = {
     agentInviteUrl: 'Agent Invitation Link',
     userInviteposter: 'User Invitation Poster',
     walletLogin: 'Connect Wallet Login',
+    walletLoginHint: 'Connect a wallet and sign a message to prove ownership. No password is required.',
+    walletLoginFailed: 'Wallet login failed',
+    walletLoginCancelled: 'Wallet login was cancelled',
+    walletLoginUnavailable: 'Wallet login is unavailable. Please try again later or sign in with your account.',
   },
 
   kLineType: {

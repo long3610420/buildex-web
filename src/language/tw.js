@@ -762,6 +762,11 @@ let TW = {
     userInviteUrl: '用戶邀請連結',
     agentInviteUrl: '代理邀請連結',
     userInviteposter: '用戶邀請海報',
+    walletLogin: '錢包登錄',
+    walletLoginHint: '連接錢包並簽名以驗證身份，無需輸入密碼。',
+    walletLoginFailed: '錢包登錄失敗',
+    walletLoginCancelled: '已取消錢包登錄',
+    walletLoginUnavailable: '錢包登錄暫不可用，請稍後重試或使用帳號登錄。',
   },
 
   kLineType: {

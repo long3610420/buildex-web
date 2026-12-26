@@ -25,6 +25,7 @@ const mutations = {
         state.cookie = data ;
         setStorage("userToken", data);
         StCookie.setCookie('token', data);
+        sessionStorage.setItem('token', data);
     },
     REMOTE_COOKIE(state){
         StCookie.clearCookie("token");

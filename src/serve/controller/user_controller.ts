@@ -111,14 +111,24 @@ const userApi = {
     return POST<any, ApiRes<any>>(`${apiConfig.userApi.userMobilePwLogin}`, data, {}, data);
   },
 
-  //手机号验证码登陆
-  walletLogin({ walletAddress, sign, message, source = 'walletconnect' }) {
+  // 钱包登录 nonce。后端未上线时 POST 会失败，前端回退到本地 nonce。
+  walletLoginNonce({ walletAddress }) {
+    const data = {
+      walletAddress,
+      address: walletAddress,
+    };
+    return POST<any, ApiRes<any>>(`${apiConfig.userApi.walletLoginNonceUrl}`, data, {}, data);
+  },
+
+  // 钱包登录：连接钱包并签名后，用地址和签名换取与账号登录相同的会话 token。
+  walletLogin({ walletAddress, sign, message, nonce, source = 'web' }) {
     const data = {
       walletAddress,
       address: walletAddress,
       sign,
       signature: sign,
       message,
+      nonce,
       source,
     };
     return POST<any, ApiRes<any>>(`${apiConfig.userApi.walletLoginUrl}`, data, {}, data);

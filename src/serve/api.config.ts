@@ -29,6 +29,7 @@ const apiConfig: any = {
     userMobilePwLogin: `${commonConfig.umc}/umc/login/mobile`,
     userMobileVerLogin: `${commonConfig.umc}/umc/login/mobilecode`,
     walletLoginUrl: `${commonConfig.umc}/umc/login/wallet`,
+    walletLoginNonceUrl: `${commonConfig.umc}/umc/login/wallet/nonce`,
     signOut: `${commonConfig.umc}/umc/signout`,
     getValidTime: `${commonConfig.umc}/umc/kaptcha/validTime`,
     render: `${commonConfig.umc}/umc/kaptcha/render`,
