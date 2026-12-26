@@ -14,7 +14,11 @@
       <div class="shadow-box assets-container border flex ac plr25 pt10 pb25 deposit-left">
         <div class="w1 cover">
           <!--币种 s-->
-          <currency-form-item v-model="currency" @input="changeCurrency"></currency-form-item>
+          <currency-form-item
+            v-model="currency"
+            @input="changeCurrency"
+            @change="onCurrencyChange"
+          ></currency-form-item>
           <!--币种 e-->
 
           <!--  充币地址 s-->
@@ -72,6 +76,67 @@
         </div>
       </div>
 
+      <div class="mt25 shadow-box assets-container border plr25 pt20 pb25 wallet-deposit">
+        <OpenTypography overridesClass="mb" variant="h4" color="whiteColor">
+          {{ $t('message.assets.walletDeposit') }}
+        </OpenTypography>
+        <div v-if="!walletDepositPlan.supported" class="wallet-deposit-hint">
+          {{ walletDepositHint }}
+        </div>
+        <div v-else>
+          <div class="wallet-deposit-hint mb15">
+            {{ $t('message.assets.walletDepositHint') }}
+          </div>
+          <div class="flex lt ac wrap mb15">
+            <el-button
+              class="submit-button"
+              type="warning"
+              :loading="walletConnecting"
+              :disabled="walletDepositing"
+              @click="connectDepositWallet"
+            >
+              {{
+                walletAddress
+                  ? $t('message.assets.walletDepositConnected')
+                  : $t('message.assets.walletDepositConnect')
+              }}
+            </el-button>
+            <span v-if="walletAddress" class="ml15 wallet-address">{{ shortWalletAddress }}</span>
+          </div>
+          <div class="mb10">
+            <OpenTypography variant="label-1" color="whiteColor">
+              {{ $t('message.assets.walletDepositAmount') }}
+              <span v-if="currencyName"> ({{ currencyName }})</span>
+            </OpenTypography>
+          </div>
+          <div class="flex ac input-number-content shadow-box border radius4 wallet-amount">
+            <el-input
+              v-model="walletAmount"
+              :disabled="walletDepositing"
+              :placeholder="$t('message.assets.walletDepositAmount')"
+            ></el-input>
+          </div>
+          <el-button
+            class="submit-button mt15"
+            type="warning"
+            :loading="walletDepositing"
+            :disabled="!walletAddress || walletConnecting"
+            @click="submitWalletDeposit"
+          >
+            {{ $t('message.assets.walletDepositSubmit') }}
+          </el-button>
+        </div>
+        <div v-if="walletTxHash" class="wallet-deposit-result mt15">
+          {{ $t('message.assets.walletDepositSuccess') }}
+          <span class="wallet-tx-hash" @click="handleCopy(walletTxHash)">
+            {{ $t('message.assets.walletDepositTxHash') }}: {{ walletTxHash }}
+          </span>
+        </div>
+        <div v-if="walletError" class="wallet-deposit-error mt15">
+          {{ walletError }}
+        </div>
+      </div>
+
       <div class="mt25 shadow-box border green-table pb25">
         <!--  充币记录 s-->
         <div class="table-title">
@@ -118,6 +183,14 @@ import StTime from '@/modules/st-core/components/st-time/st-time.vue';
 import QRCode from 'qrcode';
 import TablePagination from '@/components/TablePagination/index.vue';
 import OpenTypography from '@/components/open-typography.vue';
+import {
+  connectWalletForDeposit,
+  getConnectedWalletAddress,
+  resolveWalletDepositTarget,
+  sendWalletDeposit,
+  shortenWalletAddress,
+} from '@/utils/walletDeposit';
+import { isWalletUserRejected } from '@/utils/web3';
 
 @Component({
   components: {
@@ -145,6 +218,13 @@ export default class ChargeCurrency extends Vue {
   private number: any = '';
   private direction: any = '2';
   public depositAddressDesc: any = '';
+  public selectedCurrency: any = null;
+  public walletAddress: string = '';
+  public walletAmount: string = '';
+  public walletConnecting: boolean = false;
+  public walletDepositing: boolean = false;
+  public walletTxHash: string = '';
+  public walletError: string = '';
   private pickerOptions: any = {
     disabledDate(time) {
       return time.getTime() > Date.now();
@@ -180,6 +260,31 @@ export default class ChargeCurrency extends Vue {
     return this.$store.state.dictionary.theme === 'whiteBg';
   }
 
+  get selectedChain() {
+    return this.chainList?.find((item: any) => this.chainCode == item.code) || null;
+  }
+
+  get walletDepositPlan() {
+    return resolveWalletDepositTarget({
+      chain: this.selectedChain,
+      currency: this.selectedCurrency,
+      currencyName: this.currencyName,
+      depositAddress: this.address,
+    });
+  }
+
+  get walletDepositHint() {
+    const reason = this.walletDepositPlan.reason;
+    if (reason === 'needAddress') return this.$t('message.assets.walletDepositNeedAddress');
+    if (reason === 'needContract') return this.$t('message.assets.walletDepositNeedContract');
+    if (reason === 'unknownChain') return this.$t('message.assets.walletDepositUnknownChain');
+    return this.$t('message.assets.walletDepositUnsupported');
+  }
+
+  get shortWalletAddress() {
+    return shortenWalletAddress(this.walletAddress);
+  }
+
   //根据业务类型获取币种列表
   getListByBusinessType() {
     let businessType: number = enumCode.assets.DW_COIN;
@@ -197,8 +302,16 @@ export default class ChargeCurrency extends Vue {
     this.getChainInfo();
   }
 
+  onCurrencyChange(item) {
+    this.selectedCurrency = item || null;
+    this.currencyName = item?.name || '';
+  }
+
   changeCurrency() {
     this.chainCode = '';
+    this.walletAmount = '';
+    this.walletTxHash = '';
+    this.walletError = '';
     this.getChainInfo();
   }
 
@@ -245,6 +358,8 @@ export default class ChargeCurrency extends Vue {
 
     let chainCode = this.chainCode;
     if (!chainCode || isNaN(currencyId)) return;
+    this.walletTxHash = '';
+    this.walletError = '';
     userApi.getChargeAddress(currencyId, chainCode).then((res: any) => {
       if (res.code === 1) {
         this.address = res.data.walletAddress.address;
@@ -254,6 +369,77 @@ export default class ChargeCurrency extends Vue {
         this.$toast.error(res.message);
       }
     });
+  }
+
+  async connectDepositWallet() {
+    if (this.walletConnecting) return;
+    this.walletConnecting = true;
+    this.walletError = '';
+    try {
+      const address = await connectWalletForDeposit();
+      if (!address) {
+        this.walletError = this.$t('message.assets.walletDepositConnectRejected') as string;
+        this.$toast.error(this.walletError);
+        return;
+      }
+      this.walletAddress = address;
+    } catch (err: any) {
+      this.walletError = isWalletUserRejected(err)
+        ? (this.$t('message.assets.walletDepositConnectRejected') as string)
+        : err?.message || (this.$t('message.assets.walletDepositFailed') as string);
+      this.$toast.error(this.walletError);
+    } finally {
+      this.walletConnecting = false;
+    }
+  }
+
+  walletDepositErrorText(code?: string, message?: string) {
+    if (code === 'rejected' || code === 'cancelled') return this.$t('message.assets.walletDepositRejected');
+    if (code === 'invalidAmount') return this.$t('message.assets.walletDepositInvalidAmount');
+    if (code === 'insufficient') return this.$t('message.assets.walletDepositInsufficient');
+    if (code === 'insufficientGas') return this.$t('message.assets.walletDepositInsufficientGas');
+    if (code === 'chainMismatch') return this.$t('message.assets.walletDepositChainMismatch');
+    if (code === 'unsupported') return this.walletDepositHint;
+    return message || this.$t('message.assets.walletDepositFailed');
+  }
+
+  async submitWalletDeposit() {
+    if (this.walletDepositing) return;
+    this.walletError = '';
+    this.walletTxHash = '';
+    if (!this.walletDepositPlan.supported) {
+      this.walletError = this.walletDepositHint as string;
+      this.$toast.error(this.walletError);
+      return;
+    }
+    if (!this.walletAddress) {
+      await this.connectDepositWallet();
+      if (!this.walletAddress) return;
+    } else {
+      this.walletAddress = getConnectedWalletAddress() || this.walletAddress;
+    }
+
+    this.walletDepositing = true;
+    try {
+      const result = await sendWalletDeposit({
+        plan: this.walletDepositPlan,
+        amount: this.walletAmount,
+      });
+      if (result.ok && result.hash) {
+        this.walletTxHash = result.hash;
+        this.$toast.success(this.$t('message.assets.walletDepositSuccess'));
+        return;
+      }
+      this.walletError = this.walletDepositErrorText(result.code, result.message) as string;
+      this.$toast.error(this.walletError);
+    } catch (err: any) {
+      this.walletError = isWalletUserRejected(err)
+        ? (this.$t('message.assets.walletDepositRejected') as string)
+        : err?.message || (this.$t('message.assets.walletDepositFailed') as string);
+      this.$toast.error(this.walletError);
+    } finally {
+      this.walletDepositing = false;
+    }
   }
   //复制充币地址
   handleCopy(val) {
@@ -334,6 +520,43 @@ export default class ChargeCurrency extends Vue {
     overflow-x: auto;
     width: calc(100% - 30px);
     padding-right: 0 !important;
+  }
+}
+
+.wallet-deposit {
+  .wallet-deposit-hint,
+  .wallet-address,
+  .wallet-deposit-result {
+    color: var(--whiteColor);
+    line-height: 1.6;
+    word-break: break-all;
+  }
+  .wallet-amount {
+    max-width: 360px;
+    background-color: var(--inputbackgroundgreen);
+  }
+  .wallet-tx-hash {
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .wallet-deposit-error {
+    color: var(--redColorHome, #f56c6c);
+    line-height: 1.6;
+    word-break: break-all;
+  }
+  .submit-button {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .deposit-left {
+    flex-wrap: wrap;
+  }
+  .chainList,
+  .w200.h200.ml40 {
+    margin-left: 0 !important;
+    margin-top: 16px;
   }
 }
 </style>
