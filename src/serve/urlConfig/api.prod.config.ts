@@ -1,0 +1,11 @@
+import endpoints from './endpoints';
+
+export default {
+  ...endpoints,
+  version: `1.0`,
+  baseURL: ``,
+  salt: 'MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAJsQeCQvPYA4nxd+ibtxLBojRRpjx+RC77te2xcL6ONYIYjgG8SMnp9uCA2JlYq5WKi8AlGsiYlJqezOE9v1VkzaG9ROTzJ0pqe4sPxKNvEFFCTEvM13DB6+dKQvTITq40yC3iOrEOnODnigpLcIouI/m3UMbGWY3IO3XcgzP+0ZAgMBAAECgYAAimeo1KNVwZzIY7AOP8BEHRBeHa/yO0uDrzp7U5bNyB5h0Eo4frcE3kjX5z1mvOuytukZKM1X9bJKeZN3Jl1VKN8CcTPS11MTqLVDh6sntSQaJ6pWM3t9HR6gntCo00Pf2syq+CRM/4TCmZKN3Gq2E0Hvauj0EKIQgrBGfOa1qQJBANVgA7B22eImSaJY4kLIv3FwXMCiiXUgb/gdz2J+WrluTOC79tcmvIyrEyXfqghiEjvXPNziy/elLZ9pOQyCMV0CQQC6CnLUcckAY0HCZ4UZJhHgCWbOVcs2XUphzDL5Tkmlv+2DTHKAtM2q+NSU7OXSPOZ06P6pPXHCrn4khOL604LtAkEAm+qyJ3NhmUhjDBepFiX9BpaVoEnk6cqPJx4ZWZ59CvzXfmy7XdI3ew7TShya8c9ABawtFDdB1i9EHDVWc5Z7HQJAfZw6Zdghp4Jczv6ILi+3F/YhFKV2nFEmvJtbu1oxfZj1q5X9JYtt5cc1+QtuLKHz0/HQp8IVwiWAg/W5LzOKDQJBALLSjZBsUWDVVJC0ySP+omBMAjQ5H3MqTEVrZiKdAkzA8xWRo/pChatQgtw/WqRwHws/cIFtjh9F95E2rb2JU10=',
+  site: "buildex",
+  codes:'91b181c14a0f4a6aa71cb7438186e0cd',
+  generalAddress: `https://help.bvinvites.cc`,
+};

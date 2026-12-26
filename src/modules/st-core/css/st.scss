@@ -1,0 +1,26 @@
+//图标
+@import "src/modules/st-core/css/base-font";
+
+//手机端
+@import "st-mobile";
+
+
+//宽屏手机设备
+@media (min-width: 476px) {
+    // @import "st-mb-lg" ;
+}
+
+//ipad
+@media (min-width: 768px) {
+    // @import "st-ipad";
+}
+
+//小屏PC
+@media (min-width: 992px) {
+    // @import "st-pc-sm" ;
+}
+
+//PC端
+@media (min-width: 1200px) {
+    // @import "st-pc" ;
+}

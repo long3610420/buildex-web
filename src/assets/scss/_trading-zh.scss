@@ -1,0 +1,225 @@
+// Chinese trading pages use the same type scale in both themes, including detached menus.
+.iris-futures:lang(zh), .iris-popover:lang(zh), .titleBarDropDown.futures-pairs:lang(zh) {
+  --cjk: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  &:lang(zh-TW) {
+    --cjk: "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  }
+  font-family: roboto, var(--cjk);
+}
+
+.iris-futures:lang(zh) {
+  --heading: 18px;
+  --body: 15px;
+  --book: 14px;
+  --panel-heading: 20px;
+  @media (min-width: 1550px) {
+    --heading: 19px;
+    --body: 16px;
+    --book: 16px;
+    --panel-heading: 21px;
+  }
+  @media (max-width: 1280px) {
+    --heading: 17px;
+    --body: 14px;
+    --book: 13px;
+    --panel-heading: 19px;
+  }
+  @media (max-width: 768px) {
+    --book: 14px;
+    --body: 15px;
+  }
+
+  h2, .assets-wrapper .page-title > .buildex-typography {
+    font: 600 var(--panel-heading)/1.25 roboto, var(--cjk) !important;
+    letter-spacing: .03em;
+  }
+  .header .header-link > a {
+    &, * { font-family: roboto, var(--cjk) !important; font-size: var(--heading) !important; letter-spacing: .04em; }
+    &.current-market::after { width: 7px; height: 7px; margin-left: 7px; }
+  }
+  .quote {
+    .quote-type { font-size: 13px; padding: 4px 9px; border-radius: 7px; }
+    .quote-stats {
+      font-size: clamp(12px, 1.85cqi, 14px);
+      b { margin-top: 4px; font-size: clamp(14px, 2.25cqi, 18px); }
+    }
+  }
+  .handicap {
+    .el-tabs .el-tabs__item { padding-right: 24px; }
+    .navBgColor { font-size: clamp(12px, .93vw, 14px) !important; }
+    .depth-book .navBgColor {
+      display: grid; grid-template-columns: 36% 30% 34%;
+      > div { width: auto; }
+    }
+  }
+  .granary {
+    --order-offset: calc(65px + var(--panel-heading) * 1.25);
+    .small-tab .el-tabs__nav { display: flex; width: 100%; }
+    .small-tab .el-tabs__item { padding: 0; flex: 1; text-align: center; }
+    .small-tab .el-tabs__item:nth-child(2) { padding-left: 0; }
+    .small-tab .el-tabs__active-bar { display: none; }
+    .small-tab .el-tabs__item.is-active::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      background: currentColor; width: 2.5em; height: 3px; border-radius: 3px;
+    }
+    .greyOperation {
+      .order-field .field-caption { font-size: 13px; }
+      .order-actions .el-button { letter-spacing: .06em; }
+      .order-risk { margin: 9px 1px 6px !important; font-size: 13px !important; }
+    }
+  }
+  .trading-list .footerList {
+    .el-tabs__item { padding-inline: clamp(12px, 1.25vw, 22px); height: 50px; line-height: 50px; }
+    .el-tabs__active-bar { height: 3px; }
+    .tab-table-handle {
+      padding: 10px 8px !important;
+      &, > .flex { flex-wrap: wrap; gap: 8px; }
+      > .flex { max-width: 100%; min-width: 0; }
+      > .flex .pr10 { padding-right: 0 !important; }
+      .el-button { height: 32px !important; font-size: 13px !important; padding-inline: 12px !important; }
+      .el-button.entrust-switch-btn {
+        background: var(--field) !important; color: var(--muted) !important;
+        span { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+        &.is-active, &:hover, &:focus-visible { background: var(--tint) !important; color: var(--accent) !important; }
+      }
+      .list-table-select {
+        width: 112px; box-shadow: none; border: none !important;
+        .el-input__inner {
+          height: 32px; line-height: 32px; font-size: 14px; padding-left: 10px;
+          background: var(--field) !important; color: var(--ink) !important; border: 1px solid var(--line); border-radius: 8px;
+        }
+        .el-input__inner:focus { border-color: var(--accent) !important; }
+        .el-input__icon { line-height: 32px; color: var(--muted); }
+      }
+    }
+    .el-table .cell { font-size: 14px; line-height: 1.5; }
+    .el-table th .cell { font: 500 14px/1.5 roboto, var(--cjk); }
+  }
+  .trading-list {
+    .position-view { top: -42px; }
+    .position-summary {
+      min-width: 0;
+      font-size: clamp(14px, 1.5cqi, 18px);
+      th, td { padding-inline: .7cqi; }
+      th { height: 44px; font-size: clamp(13px, 1.34cqi, 15px); font-weight: 400; }
+      td:first-child { width: 18%; }
+      td:nth-child(6), th:nth-child(6) { text-align: right; padding-right: 1.6cqi; }
+      .position-pair {
+        gap: 10px;
+        div > span:not(.coin-icon) { padding: 2px 8px; margin-top: 3px; font-size: 13px; line-height: 18px; font-weight: 600; }
+      }
+      button { font-size: var(--body); text-decoration: none; font-weight: 500; }
+      button:not(:disabled):hover { background: var(--tint); border-radius: 8px; }
+      td:last-child button { min-width: 58px; font-size: var(--body); font-weight: 600; }
+    }
+  }
+  .assets-wrapper {
+    .asset-nav a { font-size: var(--heading); }
+    .el-table th .cell { font-size: 14px; line-height: 1.5; }
+    .el-button.overview-btn, .el-button.submit-button { font-family: inherit; }
+  }
+  @media (max-width: 768px) {
+    .assets-wrapper .asset-nav { justify-content: space-around; gap: 4px; }
+    .assets-wrapper .asset-nav a { font-size: 15px; }
+    .spot-layout .footerList > .el-tabs > .el-tabs__header { margin-right: 0; }
+    .trading-list .position-scroll { max-height: min(70vh, 560px); }
+    .trading-list .footerList {
+      // Element keeps space for both arrows when switching from longer English labels.
+      .el-tabs__nav-wrap.is-scrollable {
+        padding-inline: 0;
+        .el-tabs__nav-prev, .el-tabs__nav-next { display: none; }
+        .el-tabs__nav-scroll { overflow-x: auto; scrollbar-width: none; }
+        .el-tabs__nav { transform: none !important; }
+      }
+      .el-tabs__item, .el-tabs__item:nth-child(2) {
+        min-width: 0;
+        padding-inline: clamp(3px, 6vw - 16px, 14px) !important;
+        font-size: clamp(13px, 3.9vw, 16px) !important;
+      }
+      .tab-table-handle {
+        padding: 8px 0 !important;
+        &, > .flex { gap: 6px; }
+        .el-button { padding-inline: 6px !important; }
+        .list-table-select { width: 84px; }
+        .list-table-select .el-input__inner { font-size: 13px; padding-right: 24px; }
+      }
+    }
+  }
+}
+
+.el-select-dropdown.order-status-menu:lang(zh) {
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  border-radius: 10px;
+  .popper__arrow { display: none; }
+  .el-select-dropdown__item {
+    color: var(--ink) !important;
+    &.hover, &:hover, &.selected { color: var(--accent) !important; background: var(--tint) !important; }
+  }
+}
+
+.iris-futures:lang(zh) .trading-layout {
+  .greyOperation > .flex.lt:not(.order-field) {
+    .shadow-box { box-shadow: none; border: none !important; }
+    .el-input__inner {
+      border-radius: 9px; background: var(--field); color: var(--ink);
+      height: 40px !important; line-height: 40px !important; font-size: 14px;
+    }
+  }
+  .el-dialog-new-version {
+    --dailogBck: var(--panel);
+    --titleTextColor: var(--ink);
+    --dialogTextColor: var(--ink);
+    --dialogInputTextColor: var(--ink);
+    --dialogInputBorderColor: var(--line);
+    --warningButtonColor: var(--accent);
+    --warningButtonTextColor: var(--page);
+    --warningButtonBorderColor: var(--accent);
+    --dialog-pad: clamp(14px, 4vw, 24px);
+
+    .el-dialog { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .el-dialog__header { margin: 0; height: auto; padding: 18px 50px 14px var(--dialog-pad); border: 0; }
+    .el-dialog__title { font: 600 18px/1.5 roboto, var(--cjk); }
+    .el-dialog__headerbtn { right: 12px; top: 15px; }
+    .el-dialog__close { color: var(--muted) !important; &::before { font-size: 21px; } }
+    .el-dialog__body {
+      padding: 0 var(--dialog-pad) !important; font-size: 14px;
+      div, span, button { font-family: inherit; }
+      .bold-text { font-weight: 500; }
+      .shadow-box { box-shadow: none; border-radius: 9px; }
+      .checkButton { margin: 0 0 14px !important; gap: 10px; }
+      .checkButton button {
+        flex: 1; font-size: 15px; margin: 0 !important; background: var(--field);
+        &.active { background: var(--tint) !important; color: var(--accent) !important; }
+      }
+      .el-input__inner { color: var(--ink); background: var(--field); border-radius: 9px; }
+      .el-input-number__increase, .el-input-number__decrease { background: transparent; color: var(--accent); }
+      .buttonInput {
+        border: 1px solid var(--line); background: var(--field); min-width: 0;
+        &:focus-within { border-color: var(--accent); }
+        .el-input__inner { padding-inline: 4px !important; border: none; width: 100%; }
+        > span { background: transparent; color: var(--muted); padding-inline: 6px !important; font: 500 13px roboto !important; border: 0; cursor: default; }
+      }
+      .is-dialog {
+        margin-bottom: 16px;
+        .slider-input { padding-bottom: 12px !important; }
+        .el-slider__bar, .mark.active { background: var(--accent); }
+        .el-slider__runway { background: var(--rail); }
+        .mark-label { color: var(--muted); font-size: 12px; }
+      }
+    }
+    .el-dialog__footer {
+      padding: 14px var(--dialog-pad) 20px;
+      button { font-weight: 600; border-radius: 9px; }
+      .twoBtn { gap: 12px; }
+      .twoBtn button { margin: 0; height: 42px; }
+      .twoBtn button:first-child { color: var(--accent) !important; background: var(--tint) !important; border-color: var(--tint); }
+    }
+    @media (max-width: 520px) {
+      .el-dialog__body { font-size: 13px; }
+      .position-info { flex-wrap: wrap; row-gap: 5px; }
+      .buttonInput .el-input__inner { font-size: 14px; }
+      .buttonInput + .buttonInput { width: 45% !important; margin-left: 8px !important; }
+    }
+  }
+}

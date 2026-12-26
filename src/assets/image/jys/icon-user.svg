@@ -1,0 +1,10 @@
+<svg id="User" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
+  <g id="Ellipse_8" data-name="Ellipse 8" fill="none" stroke="#5cb86b" stroke-width="1.8">
+    <circle cx="10.5" cy="10.5" r="10.5" stroke="none"/>
+    <circle cx="10.5" cy="10.5" r="9.6" fill="none"/>
+  </g>
+  <g id="Icon_feather-user" data-name="Icon feather-user" transform="translate(6.23 4.173)">
+    <path id="Path_4409" data-name="Path 4409" d="M20.757,8.878A4.378,4.378,0,1,1,16.378,4.5a4.378,4.378,0,0,1,4.378,4.378Z" transform="translate(-12 -4.5)" fill="none" stroke="#5cb86b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+  </g>
+  <path id="Path_4414" data-name="Path 4414" d="M3400.625,605.126s1.014-1.578,1.553-2.222a8.978,8.978,0,0,1,1.543-1.443c1.082-.727,1.613-.651,1.613-.651l.747.471.511.239.432.2.892.235.509.072h.457l.454-.022.584-.05.75-.235.825-.442.757-.533a4.509,4.509,0,0,1,1.572.533l.638.442.887.884a16.436,16.436,0,0,1,1.62,2.122h0" transform="translate(-3398.126 -588.886)" fill="none" stroke="#5cb86b" stroke-width="2"/>
+</svg>

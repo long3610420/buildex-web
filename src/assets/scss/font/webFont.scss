@@ -1,0 +1,108 @@
+@import '../mixin.scss';
+
+@font-face {
+  font-family: 'montserrat';
+  src: url('/fonts/Montserrat/Montserrat-Regular.ttf');
+}
+
+@font-face {
+  font-family: 'montserratMedium';
+  src: url('/fonts/Montserrat/Montserrat-Medium.ttf');
+}
+
+@font-face {
+  font-family: 'montserratBold';
+  src: url('/fonts/Montserrat/Montserrat-Bold.ttf');
+}
+
+@font-face {
+  font-family: 'roboto';
+  font-display: swap;
+  src: url('/fonts/Roboto/Roboto-Regular.woff2') format('woff2'), url('/fonts/Roboto/Roboto-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'robotoMedium';
+  font-display: swap;
+  src: url('/fonts/Roboto/Roboto-Medium.woff2') format('woff2'), url('/fonts/Roboto/Roboto-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'robotoBold';
+  font-display: swap;
+  src: url('/fonts/Roboto/Roboto-Bold.woff2') format('woff2'), url('/fonts/Roboto/Roboto-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OpenSans';
+  src: url('/fonts/OpenSans/OpenSans-Regular.ttf');
+}
+
+@font-face {
+  font-family: 'OpenSansMedium';
+  src: url('/fonts/OpenSans/OpenSans-Medium.ttf');
+}
+
+@font-face {
+  font-family: 'OpenSansBold';
+  src: url('/fonts/OpenSans/OpenSans-Bold.ttf');
+}
+@font-face {
+  font-family: 'OpenSansSemiBold';
+  src: url('/fonts/OpenSans/OpenSans-SemiBold.ttf');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins/Poppins-Regular.ttf');
+}
+
+@font-face {
+  font-family: 'PoppinsMedium';
+  src: url('/fonts/Poppins/Poppins-Medium.ttf');
+}
+
+@font-face {
+  font-family: 'PoppinsBold';
+  src: url('/fonts/Poppins/Poppins-SemiBold.ttf');
+}
+
+.OpenSans {
+  font-family: 'OpenSans';
+}
+
+.OpenSansMedium {
+  font-family: 'OpenSansMedium';
+}
+
+.OpenSansBold {
+  font-family: 'OpenSansBold';
+}
+
+.Poppins {
+  font-family: 'Poppins';
+}
+
+.PoppinsMedium {
+  font-family: 'PoppinsMedium';
+}
+
+.PoppinsBold {
+  font-family: 'PoppinsBold';
+}
+
+//目前数字使用的字体
+// .Regular {
+//   font-family: 'roboto';
+// }
+
+
+// * {
+//   font-family: 'OpenSans';
+// }
+
+// .Regular {
+//   * {
+//     font-family: 'roboto';
+//   }
+// }

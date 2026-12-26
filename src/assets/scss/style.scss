@@ -1,0 +1,198 @@
+@import '@/assets/scss/mixin.scss';
+.spreadOver {
+  height: calc(100vh - 70px);
+}
+
+body {
+  min-width: 320px;
+  font-family: 'Poppins', 'OpenSans', Arial, sans-serif;
+  font-size: 12px;
+  background-color: var(--homeContainerBck);
+  color: var(--textColor);
+}
+
+.iconLink {
+  position: relative;
+  &:after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 25px;
+    background-color: var(--greyColor);
+    position: absolute;
+    right: 0;
+    top: 25px;
+  }
+}
+
+.iconLink-L {
+  position: relative;
+  &:after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 18px;
+    background-color: var(--headerBlackColor);
+    position: absolute;
+    left: 0;
+    top: 4px;
+  }
+}
+
+.explain {
+  text-align: center;
+  font-size: 20px;
+  color: var(--navBgColor);
+  line-height: 20px;
+}
+
+.easy-scrollbar__thumb {
+  background-color: transparent !important;
+}
+
+.esay-scrollbar__bar.is-vertical {
+  width: 0 !important;
+}
+
+.downGoogle {
+  width: 100%;
+  text-align: center;
+  > .item {
+    width: 48%;
+    border: 1px solid var(--borderColor);
+    background-color: var(--bgColor);
+    & + .item {
+      margin-left: 15px;
+    }
+    .downPic {
+      display: none;
+    }
+    &:hover {
+      .downPic {
+        display: block;
+      }
+    }
+  }
+}
+
+.copyInput,
+.copyHeaderInput {
+  border: none !important;
+  background-color: transparent !important;
+  width: 280px;
+  font-size: 15px;
+  margin-bottom: 10px;
+  &:focus-visible {
+    outline: none !important;
+  }
+}
+
+.copyHeaderInput {
+  width: auto;
+  font-size: 12px;
+}
+
+.copyInput {
+  font-size: 12px;
+  font-family: 'PoppinsBold';
+}
+
+.handle {
+  cursor: pointer;
+}
+
+.modifyPsw {
+  .el-form-item__error {
+    padding-top: 2px !important;
+  }
+}
+
+//3Aex
+.checkButton {
+  .el-button {
+    height: 35px;
+    border-width: 1px;
+    border-color: var(--checkButtonBorderColor);
+    color: var(--tabColor);
+    background-color: var(--inputDeepBg);
+    // border-color: #615f5a;
+    // color: #bcbaa9;
+    // background-color: #615f5a;
+    border-radius: 5px;
+    span {
+      font-family: 'PoppinsBold';
+    }
+    &:hover,
+    &.active {
+      color: var(--checkActiveButtontextColor);
+      border-color: var(--checkActiveButtonBorderColor);
+      background: var(--checkActiveButtonBorderColor);
+    }
+  }
+}
+
+.gradient-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    &.btnSolid {
+        background-color: #ABADAB;
+        border-color: #ABADAB;
+        color: #ffffff;
+        &:hover, &:focus, &:active {
+            background-color: #ABADAB;
+            border-color: #ABADAB;
+            color: #ffffff;
+        }
+    }
+    @include dark {
+        &.el-button {
+            color: var(--warningButtonTextColor) !important;
+            border: 1px solid var(--warningButtonBorderColor);
+            background-color: var(--warningButtonColor);
+            &:hover,
+            &.active,
+            &.btnSolid {
+                background: var(--warningButtonColor);
+                color: var(--warningButtonTextColor) !important;
+                filter: brightness(1.03);
+            }
+        }
+    }
+}
+
+.selectedCheck {
+  background-image: url(~@/assets/image/jys/tick.png);
+  background-size: cover;
+  width: 16px;
+  height: 16px;
+  @include light {
+    background-image: url(~@/assets/image/jys/shape.png);
+  }
+}
+
+.notSelected {
+  background-image: url(~@/assets/image/jys/Ellipse@2x.png);
+  background-size: cover;
+  width: 15px;
+  height: 15px;
+  @include light {
+    background-image: url(~@/assets/image/jys/Ellipse@2x.png);
+  }
+}
+
+.page-title {
+  height: 50px;
+  line-height: 30px;
+  padding-top: 20px;
+  font-family: 'PoppinsBold';
+  font-size: 25px;
+  color: var(--titleTextColor);
+}
+
+.page-sub-title {
+  font-family: 'PoppinsBold';
+  font-size: 20px;
+  color: var(--titleTextColor);
+}

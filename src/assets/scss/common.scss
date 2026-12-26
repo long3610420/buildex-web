@@ -1,0 +1,224 @@
+@import '@/assets/scss/mixin.scss';
+// 背景颜色
+.greenBgNew {
+  background-color: var(--greenBgColorNew);
+}
+
+.redBgNew {
+  background-color: var(--redBgColorNew);
+}
+
+.redNew {
+  background-color: var(--SecondaryConfirmationClose);
+}
+
+.greenNew {
+  background-color: var(--SecondaryConfirmationOpen);
+}
+
+.productActive {
+  background-color: var(--listbg);
+}
+
+.newworktip {
+  background-color: var(--bgColor);
+}
+
+.bgColor {
+  background-color: var(--bgColor);
+}
+
+// 文字颜色
+.redNewC {
+  color: var(--redColorHome);
+}
+
+.greenNewC {
+  color: var(--greenColorHome);
+}
+.greenNewC1 {
+  color: #2dbd85;
+}
+.word5activeError {
+  color: var(--redColor);
+}
+
+.navBgColor {
+  color: var(--navBgColor);
+}
+
+.barLineColor {
+  color: var(--lineColor);
+}
+
+.modifyColor {
+  color: var(--headerLf);
+}
+.assetsModifyColor {
+  color: var(--headerLf);
+}
+
+.defaultColor {
+  color: #cccccc;
+}
+
+.textColor {
+  color: var(--textColor);
+}
+
+.titleColor {
+  color: var(--titleColor);
+}
+
+.greyTextColor {
+  color: var(--greyText);
+}
+
+.headerTextColor {
+  color: var(--headerGrayColor);
+}
+
+.whiteC {
+  color: var(--whiteColor);
+}
+
+.whiteC1 {
+  color: var(--whiteColor1);
+}
+
+.blackC {
+  color: var(--blackColor);
+}
+
+.yellowC {
+  color: var(--yellowColor);
+}
+
+.darkYellowBg {
+  background-color: var(--greyText);
+  color: var(--inputBck);
+}
+
+.cY {
+  color: var(--headerLf);
+  font-weight: bold;
+}
+
+// 边框阴影
+.shadow-box {
+  @include dark {
+    box-shadow: 1px 3px 6px var(--squareShadow);
+  }
+}
+
+.border {
+  @include light {
+    border: 1px solid #d5d6d5;
+  }
+}
+
+.home-container {
+  border-radius: 5px;
+  box-sizing: border-box;
+  background: var(--homeContainerBck);
+}
+
+.assets-container {
+  border-radius: 5px;
+  box-sizing: border-box;
+  background: var(--assetsContainerBck);
+}
+
+.greenBckShadow {
+  @include light {
+    border: 1px solid #d5d6d5;
+  }
+  background: var(--tableBck);
+  box-shadow: 5px 10px 15px var(--headerBlackColor);
+  opacity: 0.75;
+  border-radius: 5px;
+}
+
+.textYellow {
+  color: var(--headerLf);
+  text-shadow: 0px 3px 6px var(--headerAc);
+  font-weight: bold;
+}
+
+// 盒子大小
+.fw500 {
+  font-weight: 500;
+}
+
+.w215 {
+  width: 215px;
+}
+
+.w315 {
+  width: 315px;
+}
+
+.w300 {
+  width: 300px;
+}
+.w178 {
+  width: 178px;
+  height: 173px;
+}
+
+.w350 {
+  width: 350px;
+}
+
+.w400 {
+  width: 400px;
+}
+
+.w420 {
+  width: 420px;
+  text-align: justify;
+}
+
+.w455 {
+  width: 455px;
+}
+
+.w460 {
+  width: 460px;
+}
+
+.w500 {
+  width: 500px;
+}
+
+.w520 {
+  width: 520px;
+}
+
+.w530 {
+  width: 530px;
+}
+
+.w560 {
+  width: 560px;
+}
+
+.w580 {
+  width: 580px;
+}
+
+.w625 {
+  width: 625px;
+}
+
+.w18p {
+  width: 18%;
+}
+
+.w64p {
+  width: 64%;
+}
+
+.w82p {
+  width: 82%;
+}

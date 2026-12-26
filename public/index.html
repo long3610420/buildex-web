@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="">
+
+<head>
+    <meta charset="utf-8">
+    <link type="image/x-icon" rel="icon" href="<%= BASE_URL %>favicon.ico?v=<%= htmlWebpackPlugin.options.iconVersion %>">
+    <% if (process.env.NODE_ENV === 'production' ) { %>
+    <meta http-equiv="pragram" content="no-cache">
+    <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="expires" content="0">
+    <% } %>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://api.llmzxw.xyz" crossorigin>
+    <link rel="dns-prefetch" href="//ws.llmzxw.xyz">
+    <script type="text/javascript" src="<%= BASE_URL %>trading1.4/charting_library/charting_library.min.js"></script>
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBQ5P2E3N3"></script>
+    <script src="<%= BASE_URL %>js/yidun.js"></script>
+    <script defer src="https://acstatic-dun.126.net/tool.min.js?t=2019032812011212"></script>
+    <title>
+        <%= htmlWebpackPlugin.options.title %>
+    </title>
+</head>
+<script>
+    //?id=Math.random() * 10
+    (function() {
+        window.globalCndUrl = ''; //配置成空串 不在使用
+        window.localStorage.setItem('globalUrl', '') //配置成空串 不在使用
+    })()
+
+    //     NProgress.start()
+    //   // 给页面设置请求加载进度条效果
+    //   window.onload = function() {
+    //     NProgress.done()
+    //   }
+
+    // var wm = null;
+    // // 只需初始化一次
+    // initWatchman({
+    //     productNumber: 'YD00203998702667',
+    //     onload: function(instance) {
+    //         wm = instance
+    //         window.wm = instance
+    //     }
+    // });
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+        dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', 'G-DBQ5P2E3N3');
+</script>
+
+
+<body>
+    <div id="app"></div>
+</body>
+
+</html>

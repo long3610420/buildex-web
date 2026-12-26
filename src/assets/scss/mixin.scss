@@ -1,0 +1,12 @@
+@mixin dark {
+    html.blackBg & {
+        @content;
+    }
+}
+
+@mixin light {
+    html.whiteBg & {
+        @content;
+    }
+}
+

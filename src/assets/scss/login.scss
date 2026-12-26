@@ -1,0 +1,70 @@
+//登录注册
+.loginAll {
+    height: 100vh;
+    background-color: var(--bgColor3Aex);
+}
+
+.started {
+    font-size: 35px;
+    font-weight: bold;
+    color: var(--welcome3Aex);
+}
+
+.loginBo {
+    height: calc(100vh - 120px);
+}
+
+.signEmail {
+    width: 400px;
+    height: 45px;
+    background: var(--button3Aex) 0% 0% no-repeat padding-box;
+    box-shadow: 0px 3px 6px var(--titleColor3Aex);
+    border: 1px solid var(--titleColor3Aex);
+    border-radius: 5px;
+    font-size: 22px;
+    color: var(--signEmail3Aex);
+    cursor: pointer;
+}
+
+.divider {
+    height: 3px;
+}
+
+.isRegistered {
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--titleColor3Aex);
+}
+
+.loginText {
+    color: var(--login3Aex);
+    font-size: 18px;
+}
+
+.clew {
+    font-size: 20px;
+    color: var(--welcome3Aex);
+}
+
+.agree {
+    font-size: 18px;
+    color: var(--agree3Aex);
+}
+
+.loginEmail {
+    width: 600px;
+    height: 350px;
+    margin-top: -50px;
+}
+
+.loginPassword {
+    width: 600px;
+    height: 400px;
+    margin-top: -50px;
+}
+
+.loginEmailRegister {
+    width: 550px;
+    height: 470px;
+    margin-top: -100px;
+}

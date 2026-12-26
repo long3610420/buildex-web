@@ -1,0 +1,200 @@
+// import Web3 from 'web3';
+import Message from 'element-ui/lib/message';
+// import { url } from 'inspector';
+import { configureChains, createClient } from '@wagmi/core';
+import { getAccount } from '@wagmi/core';
+import { signMessage } from '@wagmi/core';
+import { arbitrum, mainnet, polygon } from '@wagmi/core/chains';
+import { Web3Modal } from '@web3modal/html';
+import { EthereumClient, w3mConnectors, w3mProvider } from '@web3modal/ethereum';
+import { utils } from 'ethers';
+// declare global {
+//     interface Window {
+//         ethereum: any
+//     }
+// }
+
+const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon];
+const DEFAULT_PROJECT_ID = '35e7fa9843a9d13142b1845ec5e59f02';
+const W3M_PROJECT_ID = process.env.VUE_APP_WALLETCONNECT_PROJECT_ID || DEFAULT_PROJECT_ID;
+
+type Web3ModalContext = {
+  ethereumClient: EthereumClient;
+  web3modal: Web3Modal;
+};
+
+let cachedWeb3modalContext: Web3ModalContext | null = null;
+
+const signByWallet = async (address: string, message: string) => {
+  if (typeof window.ethereum === 'undefined') {
+    return { signature: null, address };
+  }
+
+  const msg = utils.hexlify(utils.toUtf8Bytes(message));
+  const signature = await (window.ethereum as any).request({
+    method: 'personal_sign',
+    params: [msg, address],
+  });
+
+  return { signature, address, message };
+};
+
+const signByConnectedWallet = async (address: string, message: string) => {
+  const signature = await signMessage({ message });
+  return { signature, address, message };
+};
+
+export const validAddress = async ({ address, uid }) => {
+  const exampleMessage = `Bind the wallet to buildex: ${uid}`;
+
+  if (typeof window.ethereum === 'undefined') {
+    return;
+  }
+
+  try {
+    return await signByWallet(address, exampleMessage);
+  } catch (err: any) {
+    Message({
+      message: 'Sign in Wallet error',
+      type: 'error',
+      duration: 3000,
+      center: true,
+    });
+  }
+  return { signature: null, address: null };
+};
+
+export const buildWalletLoginMessage = () => {
+  const ts = new Date().toISOString();
+  return `Login to buildex at ${ts}`;
+};
+
+export const signWalletLogin = async (address: string) => {
+  const message = buildWalletLoginMessage();
+
+  try {
+    return await signByConnectedWallet(address, message);
+  } catch (err: any) {
+    try {
+      return await signByWallet(address, message);
+    } catch (fallbackErr: any) {
+      Message({
+        message: 'Wallet sign failed',
+        type: 'error',
+        duration: 3000,
+        center: true,
+      });
+      return { signature: null, address, message: '' };
+    }
+  }
+};
+
+export const formatBalance = (rawBalance: string) => {
+  const balance = (parseInt(rawBalance) / 1000000000000000000).toFixed(2);
+  return balance;
+};
+
+export const getWalletInfo = async () => {
+  if (typeof window.ethereum === 'undefined') {
+    window.open('https://metamask.io/download/', '_blank', 'noopener');
+    return;
+  }
+  try {
+    /** 钱包地址 */
+    const address = await window.ethereum
+      .request({
+        method: 'eth_requestAccounts',
+      })
+      .then((accounts) => accounts[0])
+      .catch((error) => {
+        Message({
+          message: error.code === 4001 ? 'Please connect to MetaMask.' : 'Please select an account.',
+          type: 'error',
+          duration: 3000,
+          center: true,
+        });
+        return;
+      });
+
+    return { address };
+  } catch (error) {
+    Message({
+      message: 'get userWalletAddress error',
+      type: 'error',
+      duration: 3000,
+      center: true,
+    });
+    return;
+  }
+};
+export const wallent = () => {
+  // let thiss = this
+  // console.log(address)
+  // return unsubscribe;
+  // const chains = [mainnet];
+  // // Wagmi Core Client
+  // const { provider } = configureChains(chains, [
+  // walletConnectProvider({ projectId: "<YOUR_PROJECT_ID>" }),
+  // ]);
+  // const wagmiClient = createClient({
+  // autoConnect: true,
+  // connectors: modalConnectors({ appName: "web3Modal", chains }),
+  // provider,
+  // });
+  // Web3Modal and Ethereum Client
+  // const ethereumClient = new EthereumClient(wagmiClient, chains);
+  // const web3modal = new Web3Modal(
+  //     { projectId: "<YOUR_PROJECT_ID>" },
+  //     ethereumClient
+  // );
+};
+
+export const createWeb3modal = () => {
+  if (cachedWeb3modalContext) {
+    return cachedWeb3modalContext;
+  }
+
+  const { provider } = configureChains(SUPPORTED_CHAINS, [w3mProvider({ projectId: W3M_PROJECT_ID })]);
+  const wagmiClient = createClient({
+    autoConnect: true,
+    connectors: w3mConnectors({ projectId: W3M_PROJECT_ID, version: 1, chains: SUPPORTED_CHAINS }),
+    provider,
+  });
+  const ethereumClient = new EthereumClient(wagmiClient, SUPPORTED_CHAINS);
+  const web3modal = new Web3Modal(
+    { projectId: W3M_PROJECT_ID, themeVariables: { '--w3m-z-index': '10000' } },
+    ethereumClient
+  );
+
+  cachedWeb3modalContext = {
+    ethereumClient,
+    web3modal,
+  };
+
+  return cachedWeb3modalContext;
+};
+
+export const connectWalletWithWeb3Modal = async (): Promise<string | undefined> => {
+  const { web3modal } = createWeb3modal();
+
+  return await new Promise((resolve) => {
+    const unsubscribe = web3modal.subscribeModal((state) => {
+      if (!state.open) {
+        const address = getAccount().address;
+        unsubscribe();
+        resolve(address);
+      }
+    });
+
+    web3modal.openModal();
+  });
+};
+
+export const disconnectWalletSession = async () => {
+  try {
+    const { ethereumClient } = createWeb3modal();
+    await ethereumClient.disconnect();
+  } catch (err: any) {
+    // ignore disconnect errors
+  }
+};

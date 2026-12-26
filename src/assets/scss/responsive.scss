@@ -1,0 +1,155 @@
+@media (max-width: 1200px) {
+  .icon-menu-content {
+    width: 100%;
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 1024px) {
+  .leftContract,
+  .p-table,
+  .k-table,
+  .p-predictions,
+  .a-assets {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .leftContract,
+  .a-assets,
+  .handicap,
+  .granary,
+  .predictions {
+    height: auto !important;
+    min-height: 0;
+  }
+
+  .icon-menu-content {
+    width: 100%;
+    min-width: 0;
+    padding-top: 70px;
+  }
+
+  .icon-menu-content .icon-menu {
+    position: static;
+    top: auto;
+  }
+
+  .icon-menu-content .icon-menu-scroll {
+    overflow-y: visible;
+  }
+
+  .trading-layout,
+  .trading-top,
+  .dashboard-top,
+  .dashboard-main {
+    flex-wrap: wrap;
+  }
+
+  .trading-main,
+  .trading-side,
+  .dashboard-main > .cover,
+  .dashboard-assets,
+  .dashboard-list,
+  .p-table,
+  .k-table,
+  .p-predictions,
+  .a-assets {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .trading-side,
+  .p-table,
+  .k-table,
+  .p-predictions,
+  .a-assets,
+  .dashboard-assets,
+  .dashboard-list {
+    margin-top: 10px;
+  }
+
+  .dashboard-layout {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-layout .icon-menu {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .dashboard-layout .icon-menu .w90 {
+    width: 100% !important;
+    justify-content: flex-start;
+  }
+
+  .dashboard-layout .icon-menu .icons {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px;
+  }
+
+  .dashboard-scroll {
+    width: 100%;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .k-line {
+    width: 100% !important;
+    min-height: 360px;
+  }
+
+  .k-line .kLine {
+    min-height: 330px;
+  }
+}
+
+@media (max-width: 768px) {
+  .spreadOver {
+    height: auto;
+    min-height: calc(100vh - 64px);
+  }
+
+  .icon-menu-content {
+    padding-top: 64px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .page-title {
+    height: auto;
+    line-height: 1.35;
+    padding-top: 10px;
+    font-size: 18px;
+  }
+
+  .table-title {
+    padding: 0 10px;
+  }
+
+  .copyInput,
+  .copyHeaderInput,
+  .user-assets .el-button {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .el-dialog-new-version .el-dialog,
+  .el-message-box__wrapper .el-message-box {
+    width: calc(100% - 24px) !important;
+    margin-top: 8vh !important;
+  }
+
+  .k-line {
+    min-height: 300px;
+  }
+
+  .k-line .kLine {
+    min-height: 280px;
+  }
+}

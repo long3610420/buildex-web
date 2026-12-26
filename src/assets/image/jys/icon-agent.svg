@@ -1,0 +1,7 @@
+<svg id="Agent" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
+  <g id="Ellipse_369" data-name="Ellipse 369" fill="none" stroke="#5cb86b" stroke-width="2">
+    <circle cx="10.5" cy="10.5" r="10.5" stroke="none"/>
+    <circle cx="10.5" cy="10.5" r="9.5" fill="none"/>
+  </g>
+  <path id="Icon_material-business-center" data-name="Icon material-business-center" d="M7.548,12.546v-.619H3.574L3.568,14.4a1.186,1.186,0,0,0,1.137,1.238h7.958A1.186,1.186,0,0,0,13.8,14.4V11.927H9.821v.619Zm5.685-5.57h-2.28V5.738L9.816,4.5H7.542L6.405,5.738V6.976H4.137A1.194,1.194,0,0,0,3,8.214V10.07a1.186,1.186,0,0,0,1.137,1.238H7.548V10.07H9.821v1.238h3.411a1.194,1.194,0,0,0,1.137-1.238V8.214A1.194,1.194,0,0,0,13.232,6.976Zm-3.411,0H7.548V5.738H9.821Z" transform="translate(1.815 -0.509)" fill="#5cb86b"/>
+</svg>

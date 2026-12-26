@@ -1,0 +1,51 @@
+:root {
+  --panel: #fff;
+  --text: #474a80;
+  --accent: #6027ff;
+  --highlight: #eee9ff;
+  --rule: #e3e6f9;
+}
+:root.theme-dark {
+  --panel: #131422;
+  --text: #d1d3f7;
+  --accent: #d28aff;
+  --highlight: #342453;
+  --rule: #30334c;
+}
+
+/* The widget injects the initial toolbar color inline, even after changeTheme. */
+body.chart-page,
+.layout__area--top .group-wWM3zP_M-,
+.layout__area--left .drawingToolbar-U3_QXRof-,
+.layout__area--left .group-2JyOhh7Z- {
+  background-color: var(--panel) !important;
+}
+.layout__area--top .apply-common-tooltip,
+.layout__area--left .button-263WXsg-- {
+  color: var(--text) !important;
+}
+.layout__area--top .isActive-22S-lGpa-,
+.layout__area--left .isActive-2mI1-NUL-,
+.layout__area--top .apply-common-tooltip:hover,
+.layout__area--left .button-263WXsg--:hover {
+  background-color: var(--highlight) !important;
+  border-radius: 7px;
+  color: var(--accent) !important;
+}
+.layout__area--left .inner-1xuW-gY4- { background-color: var(--rule) !important; }
+@media (min-width: 740px) {
+  #header-toolbar-intervals .button-1XkSWU32- {
+    font-size: 16px;
+    padding-inline: 10px;
+  }
+}
+
+/* Keep the active interval and the dropdown accessible beside the tools on phones. */
+@media (max-width: 520px) {
+  #header-toolbar-intervals .button-1XkSWU32-:not(.isActive-22S-lGpa-) { display: none; }
+}
+
+@media (max-width: 340px) {
+  .layout__area--top .button-2ioYhFEY-,
+  .layout__area--top .button-13wlLwhJ- { padding-inline: 3px; }
+}
