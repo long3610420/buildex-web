@@ -2,6 +2,7 @@ const state: StateType = {
     // 用户信息
     userInfo: null,
     cookie: null,
+    walletLoginAddress: '',
     wallet: {},
     // 用户资产信息
     walletAsset: {},
@@ -15,6 +16,7 @@ interface StateType {
     cookie: any,
     // 用户信息
     userInfo: any,
+    walletLoginAddress: string,
     wallet: any,
     // 用户资产信息
     walletAsset: any,

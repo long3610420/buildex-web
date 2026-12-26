@@ -6,6 +6,7 @@ import {
   isWalletUserRejected,
   signWalletLoginMessage,
 } from '@/utils/web3';
+import { extractWalletAddressFromLogin } from '@/utils/walletLoginSession';
 
 export type WalletLoginResult = {
   ok: boolean;
@@ -72,6 +73,10 @@ export const loginWithWallet = async (store: any): Promise<WalletLoginResult> =>
     }
 
     store.commit('user/SET_COOKIE', authorization);
+    store.commit('user/SET_WALLET_LOGIN_SESSION', {
+      address: extractWalletAddressFromLogin(result, address),
+      token: authorization,
+    });
     await store.dispatch('user/SET_USER_INFO');
     return { ok: true };
   } catch (err: any) {
