@@ -479,6 +479,28 @@ let TW = {
     withdrawNote: '將要提現的幣種必須存在於資金帳戶中',
     minDepositAddressDesc:
       '1. 充值非{currencyName}-{chainName}將導致您的資產無法到賬或找回 \n 2. 最小充值金額0.000001{currencyName}',
+    walletDeposit: '用錢包充值',
+    walletDepositHint: '連接瀏覽器錢包後輸入金額，向當前充值地址發起轉賬。交易需在錢包中確認，平台不會自動扣款。',
+    walletDepositConnect: '連接錢包',
+    walletDepositConnected: '錢包已連接',
+    walletDepositAmount: '充值金額',
+    walletDepositSubmit: '確認充值',
+    walletDepositUnsupported:
+      '當前鏈無法通過瀏覽器錢包直接轉賬。請複製充值地址，使用對應網絡的錢包完成轉賬。TRON、EOS、DOGE 等非 EVM 鏈不支持錢包充值。',
+    walletDepositNeedAddress: '請先選擇幣種和鏈，並等待充值地址加載完成。',
+    walletDepositNeedContract:
+      '當前鏈支持錢包轉賬，但鏈信息未提供代幣合約地址，無法安全發起代幣轉賬。請複製充值地址完成充值。',
+    walletDepositUnknownChain:
+      '當前充值地址屬於 EVM 格式，但無法識別對應網絡。請複製充值地址，並確認錢包網絡後再轉賬。',
+    walletDepositInvalidAmount: '請輸入有效的充值金額。',
+    walletDepositInsufficient: '錢包餘額不足。',
+    walletDepositInsufficientGas: '錢包原生幣餘額不足以支付礦工費。',
+    walletDepositChainMismatch: '錢包網絡與當前充值鏈不一致，請在錢包中切換到正確網絡後重試。',
+    walletDepositRejected: '已取消錢包簽名或交易。',
+    walletDepositConnectRejected: '已取消連接錢包。',
+    walletDepositFailed: '錢包充值失敗。',
+    walletDepositSuccess: '交易已提交，請等待鏈上確認。',
+    walletDepositTxHash: '交易哈希',
     ltminWithdrawQuantity: '提幣數量低於最小額度',
     pointNote: 'Point 為預測市場的專屬結算單位，轉入/轉出預測市場帳戶時，Point與USDT自動按100:1兌換',
     turnover: '交易額',

@@ -4,7 +4,7 @@ import Message from 'element-ui/lib/message';
 import { configureChains, createClient } from '@wagmi/core';
 import { getAccount } from '@wagmi/core';
 import { signMessage } from '@wagmi/core';
-import { arbitrum, mainnet, polygon } from '@wagmi/core/chains';
+import { arbitrum, bsc, mainnet, optimism, polygon } from '@wagmi/core/chains';
 import { Web3Modal } from '@web3modal/html';
 import { EthereumClient, w3mConnectors, w3mProvider } from '@web3modal/ethereum';
 import { utils } from 'ethers';
@@ -14,7 +14,7 @@ import { utils } from 'ethers';
 //     }
 // }
 
-const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon];
+const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon, bsc, optimism];
 const DEFAULT_PROJECT_ID = '35e7fa9843a9d13142b1845ec5e59f02';
 const W3M_PROJECT_ID = process.env.VUE_APP_WALLETCONNECT_PROJECT_ID || DEFAULT_PROJECT_ID;
 
@@ -273,6 +273,10 @@ export const connectWalletForLogin = async (): Promise<string | undefined> => {
     }
     return await connectInjectedWallet();
   }
+};
+
+export const connectWalletForDeposit = async (): Promise<string | undefined> => {
+  return connectWalletForLogin();
 };
 
 export const disconnectWalletSession = async () => {

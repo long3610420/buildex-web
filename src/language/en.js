@@ -479,6 +479,29 @@ let EN = {
     withdrawNote: 'The currency to be withdrawn must exist in the funding account',
     minDepositAddressDesc:
       '1. Depositing anything other than {currencyName}-{chainName} may result in your assets being unable to be credited or retrieved \n 2. The minimum deposit amount is 0.000001 {currencyName}',
+    walletDeposit: 'Deposit with wallet',
+    walletDepositHint:
+      'Connect a browser wallet, enter an amount, and send funds to the current deposit address. You must confirm the transaction in the wallet.',
+    walletDepositConnect: 'Connect wallet',
+    walletDepositConnected: 'Wallet connected',
+    walletDepositAmount: 'Amount',
+    walletDepositSubmit: 'Confirm deposit',
+    walletDepositUnsupported:
+      'This network cannot be paid directly from a browser wallet. Copy the deposit address and transfer from a wallet that supports the selected network. Non-EVM networks such as TRON, EOS, and DOGE are not supported.',
+    walletDepositNeedAddress: 'Select a coin and network, then wait for the deposit address to load.',
+    walletDepositNeedContract:
+      'This network supports wallet transfers, but chain info did not include a token contract address, so a token transfer cannot be sent safely. Copy the deposit address to complete the deposit.',
+    walletDepositUnknownChain:
+      'The deposit address looks like an EVM address, but the network could not be identified. Copy the deposit address and confirm the wallet network before transferring.',
+    walletDepositInvalidAmount: 'Enter a valid deposit amount.',
+    walletDepositInsufficient: 'Insufficient wallet balance.',
+    walletDepositInsufficientGas: 'Insufficient native coin balance to pay the network fee.',
+    walletDepositChainMismatch: 'The wallet network does not match the selected deposit network. Switch networks in the wallet and try again.',
+    walletDepositRejected: 'The wallet signature or transaction was cancelled.',
+    walletDepositConnectRejected: 'Wallet connection was cancelled.',
+    walletDepositFailed: 'Wallet deposit failed.',
+    walletDepositSuccess: 'Transaction submitted. Please wait for on-chain confirmation.',
+    walletDepositTxHash: 'Transaction hash',
     ltminWithdrawQuantity: `withdrawal amount is below the minimum amount`,
     pointNote:
       '"Point" is the exclusive settlement unit for the prediction market. When transferring in/out of a prediction market account, "point" is automatically exchanged with USDT at a ratio of 100:1.',
