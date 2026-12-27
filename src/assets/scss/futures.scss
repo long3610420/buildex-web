@@ -609,6 +609,17 @@
     span { color: var(--profile-label); }
     b { font-weight: 500; min-width: 0; overflow-wrap: anywhere; user-select: text; }
   }
+  .profile-wallet {
+    align-items: flex-start;
+    padding-top: 4px;
+    span { flex: none; padding-top: 2px; }
+    b {
+      flex: 1;
+      font-size: 12px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+  }
   .profile-invitations b { margin-left: auto; }
   .profile-line .profile-copy {
     display: grid;

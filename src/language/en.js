@@ -67,6 +67,7 @@ let EN = {
     login: 'Sign In',
     register: 'Sign Up',
     ID: 'UID',
+    walletAddress: 'Wallet address',
     logOut: 'Logout',
     member: 'MANAGEMENT',
     vip: 'MEMBER',

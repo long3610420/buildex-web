@@ -101,6 +101,15 @@
                 <i class="el-icon-document-copy" aria-hidden="true"></i>
               </button>
             </div>
+            <div class="profile-line profile-wallet" v-if="walletLoginAddress">
+              <span>{{ $t('message.header.walletAddress') }}</span>
+              <b :title="walletLoginAddress">{{ walletLoginAddress }}</b>
+              <button type="button" class="profile-copy"
+                :aria-label="$t('message.options.copy') + ' ' + $t('message.header.walletAddress')"
+                @click="handleCopy(walletLoginAddress, 'wallet')">
+                <i class="el-icon-document-copy" aria-hidden="true"></i>
+              </button>
+            </div>
           </li>
           <li class="profile-invitations">
             <div class="profile-line" v-for="item in inviteItems" :key="item.type">
@@ -260,6 +269,10 @@ export default class Header extends Vue {
 
   get userInfo() {
     return this.$store.state.user.userInfo || {};
+  }
+
+  get walletLoginAddress() {
+    return this.$store.state.user.walletLoginAddress || '';
   }
 
   authLink(page: 'login' | 'register') {

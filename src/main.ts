@@ -31,6 +31,7 @@ Object.keys(filters.default).forEach((key: string) => {
 Vue.config.productionTip = false;
 
 setToken();
+store.commit('user/RESTORE_WALLET_LOGIN_SESSION');
 
 // if ('serviceWorker' in navigator) {
 //   navigator.serviceWorker.getRegistrations().then(function(registrations) {

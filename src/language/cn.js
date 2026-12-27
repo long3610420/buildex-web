@@ -67,6 +67,7 @@ let ZH = {
     login: '登录',
     register: '注册',
     ID: 'UID',
+    walletAddress: '钱包地址',
     logOut: '退出登录',
     member: '管理',
     vip: '会员',

@@ -67,6 +67,7 @@ let TW = {
     login: '登錄',
     register: '註冊',
     ID: 'UID',
+    walletAddress: '錢包地址',
     logOut: '退出登錄',
     member: '管理',
     vip: '會員',
