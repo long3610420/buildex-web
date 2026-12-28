@@ -226,6 +226,22 @@ test('trade UI', async (t) => {
     assert.equal(pending, '—');
     assert.equal(await available(), '8,297.95 USDT');
   });
+  await t.test('position actions are flattened and close-all stays on the positions tab', async () => {
+    const closeAll = page.locator('.position-close-all');
+    await closeAll.waitFor();
+    assert.equal(await page.locator('.trading-list .el-icon-caret-bottom').count(), 0);
+    const row = table.locator('tr').filter({ hasText: 'BTC/USDT' });
+    assert.deepEqual(await row.locator('.position-row-actions button').allInnerTexts(), ['Switch', 'Increase', 'Close']);
+    await page.locator('.position-view').click();
+    const expanded = page.locator('.trading-list .el-table__fixed-right .position-action-btns').first();
+    await expanded.waitFor();
+    assert.deepEqual(await expanded.locator('button').allInnerTexts(), ['TP/SL', 'Switch', 'Increase', 'Close']);
+    await page.locator('.position-view').click();
+    await page.getByRole('tab', { name: /Open orders/ }).click();
+    await closeAll.waitFor({ state: 'hidden' });
+    await page.getByRole('tab', { name: /Positions/ }).click();
+    await closeAll.waitFor();
+  });
   await t.test('mobile English position actions and tabs fit on screen', async () => {
     await page.setViewportSize({ width: 360, height: 840 });
     await page.waitForTimeout(360);
@@ -377,9 +393,7 @@ test('trade UI', async (t) => {
   });
   await t.test('add-position confirmation honors account preferences and never submits on Cancel', async () => {
     await page.evaluate(() => localStorage.setItem('preferencesStorage', JSON.stringify([{ id: '2', modal: true }])));
-    await page.locator('.position-view').click();
-    await page.locator('.trading-list .el-table__fixed-right .el-icon-caret-bottom').first().click();
-    await page.locator('.actionStyles:visible button').nth(-2).click();
+    await page.locator('.position-summary .position-row-actions button').filter({ hasText: 'Increase' }).first().click();
     const number = primary.locator('input:enabled').first();
     await number.fill('0.05');
     await number.press('Tab');
@@ -390,7 +404,6 @@ test('trade UI', async (t) => {
     if (shown) await popup.getByRole('button', { name: 'Cancel', exact: true }).click();
     const sent = await waitRequests();
     if (await primary.isVisible()) await primary.locator('.el-dialog__headerbtn').click();
-    await page.locator('.position-view').click();
     await page.evaluate(() => localStorage.removeItem('preferencesStorage'));
     assert.equal(sent.length, 0);
     assert.equal(shown, true);

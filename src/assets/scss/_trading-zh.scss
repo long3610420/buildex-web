@@ -111,6 +111,7 @@
       button { font-size: var(--body); text-decoration: none; font-weight: 500; }
       button:not(:disabled):hover { background: var(--tint); border-radius: 8px; }
       td:last-child button { min-width: 58px; font-size: var(--body); font-weight: 600; }
+      .position-row-actions { gap: 6px; }
     }
   }
   .assets-wrapper {
@@ -123,6 +124,9 @@
     .assets-wrapper .asset-nav a { font-size: 15px; }
     .spot-layout .footerList > .el-tabs > .el-tabs__header { margin-right: 0; }
     .trading-list .position-scroll { max-height: min(70vh, 560px); }
+    .trading-list .footerList.has-position-close-all > .el-tabs > .el-tabs__header {
+      margin-right: 32px;
+    }
     .trading-list .footerList {
       // Element keeps space for both arrows when switching from longer English labels.
       .el-tabs__nav-wrap.is-scrollable {
