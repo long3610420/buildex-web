@@ -111,12 +111,12 @@
         header-align="center"
         :label="$t('message.contract.action')"
         key="11"
-        min-width="120"
+        :width="locale === 'en-US' ? 176 : 196"
       >
         <template slot-scope="scope">
-          <TradeActionDropDown>
+          <div class="order-action-btns">
             <el-button
-              class="grayBtn mt3 mb5 ml0"
+              class="grayBtn"
               plain
               size="mini"
               :disabled="!getContractName(scope.row.currencyPairId).id"
@@ -132,7 +132,7 @@
               >{{ $t('message.contract.setProfitLoss') }}</el-button
             >
             <el-button
-              class="grayBtn ml0"
+              class="grayBtn"
               plain
               size="mini"
               @click="
@@ -141,7 +141,7 @@
               "
               >{{ $t('message.entrust.repeal') }}</el-button
             >
-          </TradeActionDropDown>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -192,10 +192,9 @@ import orderApi from '@/serve/controller/order_controller';
 import enumCode from '@/utils/enum';
 import TablePagination from '@/components/TablePagination/index.vue';
 import { Vue, Component, Watch, Prop } from 'vue-property-decorator';
-import TradeActionDropDown from '@/components/TradeActionDropDown/index.vue';
 import Utils from '@/utils/utils';
 @Component({
-  components: { CheckFullStop, TablePagination, TradeActionDropDown },
+  components: { CheckFullStop, TablePagination },
 })
 export default class EntrustList extends Vue {
   [x: string]: any;
@@ -211,6 +210,10 @@ export default class EntrustList extends Vue {
 
   get routerName() {
     return this.$route.name;
+  }
+
+  get locale() {
+    return this.$i18n.locale;
   }
 
   get orderData() {
@@ -285,4 +288,22 @@ export default class EntrustList extends Vue {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.order-action-btns {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+  .grayBtn {
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+}
+</style>

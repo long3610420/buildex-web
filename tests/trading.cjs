@@ -230,17 +230,112 @@ test('trade UI', async (t) => {
     const closeAll = page.locator('.position-close-all');
     await closeAll.waitFor();
     assert.equal(await page.locator('.trading-list .el-icon-caret-bottom').count(), 0);
+    assert.equal(await page.locator('.trading-list .el-icon-more, .trading-list .el-icon-s-fold').count(), 0);
+    assert.equal(await page.locator('.position-visualize').isVisible(), true);
+    assert.match(await page.locator('.position-visualize').innerText(), /Visualize/);
     const row = table.locator('tr').filter({ hasText: 'BTC/USDT' });
     assert.deepEqual(await row.locator('.position-row-actions button').allInnerTexts(), ['Switch', 'Increase', 'Close']);
+    const horizontal = async (locator) =>
+      locator.evaluateAll((buttons) =>
+        buttons.every((button, index) => {
+          const box = button.getBoundingClientRect();
+          const labelFits = button.scrollWidth <= button.clientWidth + 1;
+          if (!labelFits || box.height <= 0) return false;
+          if (!index) return true;
+          const previous = buttons[index - 1].getBoundingClientRect();
+          return Math.abs(box.top - previous.top) <= 2 && box.left >= previous.right - 1;
+        }),
+      );
+    assert.equal(await horizontal(row.locator('.position-row-actions button')), true);
     await page.locator('.position-view').click();
     const expanded = page.locator('.trading-list .el-table__fixed-right .position-action-btns').first();
     await expanded.waitFor();
     assert.deepEqual(await expanded.locator('button').allInnerTexts(), ['TP/SL', 'Switch', 'Increase', 'Close']);
+    assert.equal(await horizontal(expanded.locator('button')), true);
+    const overflow = await expanded.evaluate((el) => ({
+      overflowX: getComputedStyle(el).overflowX,
+      wraps: [...el.querySelectorAll('button')].some((button, index, buttons) =>
+        index > 0 && Math.abs(button.getBoundingClientRect().top - buttons[0].getBoundingClientRect().top) > 2,
+      ),
+    }));
+    assert.equal(overflow.wraps, false);
+    assert.match(overflow.overflowX, /auto|scroll/);
     await page.locator('.position-view').click();
     await page.getByRole('tab', { name: /Open orders/ }).click();
     await closeAll.waitFor({ state: 'hidden' });
     await page.getByRole('tab', { name: /Positions/ }).click();
     await closeAll.waitFor();
+  });
+  await t.test('open-order actions are flattened and stay on one horizontal row', async () => {
+    await page.evaluate(() => {
+      store.commit('order/SET_ORDER_LIST', [
+        {
+          id: 4001,
+          currencyPairId: 1001044,
+          side: 2,
+          positionSide: 2,
+          price: 49609.35,
+          quantity: 0.03,
+          executedQty: 0,
+          leverage: 14,
+          status: 1,
+        },
+        {
+          id: 4002,
+          currencyPairId: 1001044,
+          side: 1,
+          positionSide: 2,
+          price: 49000,
+          quantity: 0.02,
+          executedQty: 0,
+          leverage: 14,
+          status: 1,
+        },
+      ]);
+    });
+    await page.getByRole('tab', { name: /Open orders/ }).click();
+    await page.getByRole('button', { name: 'Cancel All' }).waitFor();
+    assert.equal(await page.locator('.trading-list .el-icon-caret-bottom').count(), 0);
+    assert.equal(await page.locator('.trading-list .el-icon-more, .trading-list .el-icon-s-fold').count(), 0);
+    const horizontal = async (locator) =>
+      locator.evaluateAll((buttons) =>
+        buttons.every((button, index) => {
+          const box = button.getBoundingClientRect();
+          const labelFits = button.scrollWidth <= button.clientWidth + 1;
+          if (!labelFits || box.height <= 0) return false;
+          if (!index) return true;
+          const previous = buttons[index - 1].getBoundingClientRect();
+          return Math.abs(box.top - previous.top) <= 2 && box.left >= previous.right - 1;
+        }),
+      );
+    const opening = page.locator('.trading-list .el-table__fixed-right .order-action-btns').filter({ hasText: 'TP/SL' }).first();
+    await opening.waitFor();
+    assert.deepEqual(await opening.locator('button').allInnerTexts(), ['TP/SL', 'Repeal']);
+    assert.equal(await horizontal(opening.locator('button')), true);
+    const closing = page.locator('.trading-list .el-table__fixed-right .order-action-btns').filter({ hasText: /^Repeal$/ }).first();
+    await closing.waitFor();
+    assert.deepEqual(await closing.locator('button').allInnerTexts(), ['Repeal']);
+    await opening.getByRole('button', { name: 'TP/SL' }).click();
+    await page.locator('.checkFull .el-dialog__wrapper:visible, .el-dialog__wrapper:visible').first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.el-dialog__wrapper:visible').first().waitFor({ state: 'hidden' });
+    await opening.getByRole('button', { name: 'Repeal' }).click();
+    const repealDialog = page.locator('.el-dialog__wrapper:visible').first();
+    await repealDialog.waitFor();
+    await repealDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await repealDialog.waitFor({ state: 'hidden' });
+    await page.locator('.entrust-switch-btn').nth(1).click();
+    const plan = page.locator('.trading-list .el-table__fixed-right .order-action-btns').first();
+    await plan.waitFor();
+    assert.deepEqual(await plan.locator('button').allInnerTexts(), ['Repeal']);
+    assert.equal(await horizontal(plan.locator('button')), true);
+    await page.locator('.entrust-switch-btn').nth(2).click();
+    const tpsl = page.locator('.trading-list .el-table__fixed-right .order-action-btns').first();
+    await tpsl.waitFor();
+    assert.deepEqual(await tpsl.locator('button').allInnerTexts(), ['Update', 'Cancel']);
+    assert.equal(await horizontal(tpsl.locator('button')), true);
+    await page.locator('.entrust-switch-btn').nth(0).click();
+    await page.getByRole('tab', { name: /Positions/ }).click();
   });
   await t.test('mobile English position actions and tabs fit on screen', async () => {
     await page.setViewportSize({ width: 360, height: 840 });
@@ -248,13 +343,20 @@ test('trade UI', async (t) => {
 
     const data = await page.evaluate(() => {
       const row = document.querySelector('.position-summary tr:not(thead tr)');
-      const actions = [...row.querySelectorAll('button'), ...document.querySelectorAll('.footerList .el-tabs__item')];
-      return actions
+      const actions = [...row.querySelectorAll('.position-row-actions button')];
+      const tabs = [...document.querySelectorAll('.footerList .el-tabs__item')];
+      const wrapped = actions.some((button, index) => {
+        if (!index) return false;
+        return Math.abs(button.getBoundingClientRect().top - actions[0].getBoundingClientRect().top) > 2;
+      });
+      const clippedLabels = actions.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText);
+      const tabsOffscreen = tabs
         .filter((e) => {
           const b = e.getBoundingClientRect();
           return b.x < 0 || b.right > innerWidth || !b.width || e.scrollWidth > e.clientWidth + 1;
         })
         .map((e) => e.innerText);
+      return [...(wrapped ? ['wrapped'] : []), ...clippedLabels, ...tabsOffscreen];
     });
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.waitForTimeout(250);

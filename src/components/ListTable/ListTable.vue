@@ -290,7 +290,7 @@ export default class ListTable extends Vue {
   }
 
   .has-position-close-all .el-tabs__header {
-    margin-right: 120px;
+    margin-right: 280px;
   }
   .grayBtn {
     background-color: transparent !important;

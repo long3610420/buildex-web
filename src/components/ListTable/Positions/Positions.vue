@@ -1,15 +1,30 @@
 <template>
   <div class="positions-panel" :class="{ 'is-futures': isFutures }">
-    <el-button
-      v-if="userInfo.userType !== enumCode.userType.MEMBER"
-      class="gradient-btn btnSolid position-close-all fz12 h25 plr10"
-      @click="isCloseAll = true"
-    >{{ $t('message.contract.clickClosePosition') }}</el-button>
-    <button v-if="isFutures" type="button" class="position-view"
-      :aria-label="$t('message.futures.details')" :title="$t('message.futures.details')"
-      :aria-pressed="expanded" @click="expanded = !expanded">
-      <i :class="expanded ? 'el-icon-s-fold' : 'el-icon-more'"></i>
-    </button>
+    <div v-if="userInfo.userType !== enumCode.userType.MEMBER" class="position-toolbar">
+      <button
+        type="button"
+        class="position-visualize"
+        :aria-pressed="allVisualized"
+        :disabled="!userPositionList.length"
+        @click="toggleAllVisualize"
+      >
+        <img
+          class="w18"
+          :src="allVisualized ? require('@/assets/image/jys/checked.png') : require('@/assets/image/jys/nocheck.png')"
+          alt=""
+        />
+        <span>{{ $t('message.options.visualize') }}</span>
+      </button>
+      <el-button
+        class="gradient-btn btnSolid position-close-all fz12 h25 plr10"
+        @click="isCloseAll = true"
+      >{{ $t('message.contract.clickClosePosition') }}</el-button>
+      <button v-if="isFutures" type="button" class="position-view"
+        :aria-label="$t('message.futures.details')" :title="$t('message.futures.details')"
+        :aria-pressed="expanded" @click="expanded = !expanded">
+        {{ expanded ? $t('message.futures.collapse') : $t('message.futures.details') }}
+      </button>
+    </div>
     <div v-if="isFutures && !expanded" class="position-scroll">
       <table class="position-summary">
         <thead>
@@ -285,7 +300,7 @@
           fixed="right"
           header-align="center"
           :label="$t('message.contract.action')"
-          :width="locale === 'en-US' ? 220 : 196"
+          :width="locale === 'en-US' ? 292 : 248"
         >
           <template slot-scope="scope">
             <div v-if="rowProfit(scope.row) != null" class="position-action-btns">
@@ -547,6 +562,19 @@ export default class Positions extends Vue {
   visualize(data) {
     data.visualize = !data.visualize;
     this.$store.commit('order/SET_USER_POSITION_STATUS', data);
+  }
+
+  get allVisualized() {
+    return this.userPositionList.length > 0 && this.userPositionList.every(row => row.visualize);
+  }
+
+  toggleAllVisualize() {
+    const next = !this.allVisualized;
+    this.userPositionList.forEach(row => {
+      if (!!row.visualize === next) return;
+      row.visualize = next;
+      this.$store.commit('order/SET_USER_POSITION_STATUS', row);
+    });
   }
 
   get targetPrice() {
@@ -945,40 +973,58 @@ export default class Positions extends Vue {
 .positions-panel {
   position: relative;
 }
-.position-close-all {
+.position-toolbar {
   position: absolute;
   z-index: 3;
-  right: 8px;
+  right: 0;
   top: -42px;
-}
-.positions-panel.is-futures .position-close-all {
-  right: 36px;
-}
-.position-row-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.position-visualize,
+.position-view {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
 }
+.position-visualize:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.position-close-all {
+  position: static;
+}
+.position-row-actions,
 .position-action-btns {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   align-items: center;
   gap: 6px;
-  padding: 4px 0;
-  .grayBtn {
-    margin: 0 !important;
-  }
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.position-row-actions button,
+.position-action-btns .grayBtn {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0 !important;
+  white-space: nowrap;
 }
 @media (max-width: 1024px) {
-  .position-close-all,
-  .positions-panel.is-futures .position-close-all {
+  .position-toolbar {
     position: static;
-    display: flex;
-    margin: 8px 0 8px auto;
-    width: fit-content;
+    justify-content: flex-end;
+    margin: 8px 0;
   }
 }
 </style>
