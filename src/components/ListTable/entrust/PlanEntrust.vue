@@ -113,11 +113,16 @@
           </template>
         </el-table-column>
 
-        <el-table-column fixed="right" header-align="center" :label="$t('message.contract.action')" width="120">
+        <el-table-column
+          fixed="right"
+          header-align="center"
+          :label="$t('message.contract.action')"
+          :width="locale === 'en-US' ? 112 : 96"
+        >
           <template slot-scope="scope">
-            <TradeActionDropDown>
+            <div class="order-action-btns">
               <el-button
-                class="grayBtn mt3 mb5 ml0"
+                class="grayBtn"
                 plain
                 size="mini"
                 v-if="type == 'planEntrustment'"
@@ -128,7 +133,7 @@
                 >{{ $t('message.entrust.repeal') }}</el-button
               >
               <el-button
-                class="grayBtn mb5 ml0"
+                class="grayBtn"
                 plain
                 size="mini"
                 v-if="type == 'profitAndLoss'"
@@ -140,7 +145,7 @@
                 >{{ $t('message.common.update') }}</el-button
               >
               <el-button
-                class="grayBtn ml0"
+                class="grayBtn"
                 plain
                 size="mini"
                 v-if="type == 'profitAndLoss'"
@@ -150,7 +155,7 @@
                 "
                 >{{ $t('message.common.cancel') }}</el-button
               >
-            </TradeActionDropDown>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -198,9 +203,8 @@ import orderApi from '@/serve/controller/order_controller';
 import enumCode from '@/utils/enum';
 import TablePagination from '@/components/TablePagination/index.vue';
 import { Vue, Component, Watch, Prop } from 'vue-property-decorator';
-import TradeActionDropDown from '@/components/TradeActionDropDown/index.vue';
 @Component({
-  components: { CheckFullStop, TablePagination, TradeActionDropDown },
+  components: { CheckFullStop, TablePagination },
 })
 export default class PlanEntrust extends Vue {
   [x: string]: any;
@@ -234,6 +238,10 @@ export default class PlanEntrust extends Vue {
   //   }
   // }
   // 币对列表
+  get locale() {
+    return this.$i18n.locale;
+  }
+
   get contractList() {
     return this.$store.state.market.contract || [];
   }
@@ -407,4 +415,18 @@ export default class PlanEntrust extends Vue {
   }
 }
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.order-action-btns {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 0;
+  .grayBtn {
+    width: 100%;
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+}
+</style>
