@@ -26,6 +26,14 @@
         <div class="summary-value">{{ navList.length }}</div>
       </div>
       <div class="summary-actions">
+        <router-link :to="{ name: 'chargeCurrency' }"
+          target="_blank" rel="noopener" class="overview-btn el-button el-button--warning el-button--mini">
+          {{ $t('message.menus.deposit') }}
+        </router-link>
+        <router-link :to="{ name: 'withdrawCurrency' }"
+          target="_blank" rel="noopener" class="overview-btn el-button el-button--warning el-button--mini">
+          {{ $t('message.menus.withdraw') }}
+        </router-link>
         <router-link v-if="userInfo.userType !== enumCode.userType.AGENT" :to="{ name: 'transfer' }"
           target="_blank" rel="noopener" class="overview-btn el-button el-button--warning el-button--mini">
           {{ $t('message.menus.transfer') }}
@@ -382,7 +390,10 @@ export default class Assets extends Mixins(AssetsMixin, innovationMixin) {
   .summary-rate { font-size: var(--body); }
   .summary-actions {
     display: flex;
-    .overview-btn { height: 42px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; }
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    .overview-btn { height: 42px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; margin-left: 0; }
   }
   .assets-overview {
     display: grid;
@@ -411,7 +422,8 @@ export default class Assets extends Mixins(AssetsMixin, innovationMixin) {
     .assets-summary { grid-template-columns: 1fr auto; }
     .summary-item:first-child { grid-column: 1/-1; }
     .summary-item:nth-child(2) { padding: 0; border: none; }
-    .summary-actions .overview-btn { flex: 1; }
+    .summary-actions { justify-content: flex-start; }
+    .summary-actions .overview-btn { flex: 1 1 calc(50% - 10px); padding: 0 12px; }
     .overview-left { padding-bottom: 36px; }
     ::v-deep .overview-left .mt30 {
       flex-direction: column;
