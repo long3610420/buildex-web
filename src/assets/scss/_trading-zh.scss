@@ -97,6 +97,7 @@
   }
   .trading-list {
     .position-view { top: -42px; }
+    .position-close-all.el-button { top: -40px; }
     .position-summary {
       min-width: 0;
       font-size: clamp(14px, 1.5cqi, 18px);
@@ -111,6 +112,7 @@
       button { font-size: var(--body); text-decoration: none; font-weight: 500; }
       button:not(:disabled):hover { background: var(--tint); border-radius: 8px; }
       td:last-child button { min-width: 58px; font-size: var(--body); font-weight: 600; }
+      .position-row-actions { gap: 6px; }
     }
   }
   .assets-wrapper {

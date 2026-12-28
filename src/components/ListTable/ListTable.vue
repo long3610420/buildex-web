@@ -1,6 +1,6 @@
 <template>
   <div class="w1 cover">
-    <div class="footerList tab-table green-table plr0 ptb0">
+    <div class="footerList tab-table green-table plr0 ptb0" :class="{ 'has-position-close-all': isPositionTab }">
       <el-tabs v-model="activeName">
         <el-tab-pane
           v-for="item in list"
@@ -223,6 +223,12 @@ export default class ListTable extends Vue {
     return this.lists[name];
   }
 
+  get isPositionTab() {
+    if (!this.isLogin || this.userInfo.userType === enumCode.userType.MEMBER) return false;
+    const current = (this.list || []).find(item => item.activeName === this.activeName);
+    return current?.component === 'Positions';
+  }
+
   loginAndRegister = openAuthPage;
 }
 </script>
@@ -281,6 +287,10 @@ export default class ListTable extends Vue {
 
   .el-tabs__content {
     overflow: visible;
+  }
+
+  .has-position-close-all .el-tabs__header {
+    margin-right: 120px;
   }
   .grayBtn {
     background-color: transparent !important;

@@ -397,6 +397,7 @@
     .el-tabs__nav { padding-top: 0; }
     .el-tabs__item:nth-child(2) { padding-left: 10px !important; }
     > .el-tabs > .el-tabs__header { margin-right: 32px; }
+    &.has-position-close-all > .el-tabs > .el-tabs__header { margin-right: 148px; }
     .el-tabs__item { font-size: var(--heading) !important; padding-inline: 1.45vw; line-height: 54px; height: 54px; }
     .tab-table-handle { background: var(--panel) !important; }
     .el-table {
@@ -420,9 +421,13 @@
     cursor: pointer; font-size: 20px; padding: 5px;
     &:hover { color: var(--accent); }
   }
+  .position-close-all.el-button {
+    position: absolute; z-index: 3; top: -42px; right: 36px;
+    height: 32px !important; padding: 0 12px !important; font-size: 13px !important;
+  }
   .position-scroll { container: positions / inline-size; overflow: auto; max-height: 454px; }
   .position-summary {
-    width: 100%; min-width: 870px; border-collapse:collapse; white-space:nowrap;
+    width: 100%; min-width: 1080px; border-collapse:collapse; white-space:nowrap;
     color: var(--ink); font-size: clamp(14px,1.14vw,18px);
     th, td { border-bottom: 1px solid var(--line); text-align:left; padding: 0 .6vw; }
     th { height: 50px; font-size: var(--body); color: var(--muted); font-weight: 500; position:sticky; top:0; background: var(--panel); }
@@ -431,7 +436,7 @@
     td:first-child { width: 19.3%; }
     td:nth-child(2),td:nth-child(3),td:nth-child(4) { width: 12.5%; }
     td:nth-child(6),th:nth-child(6),td:nth-child(7),th:nth-child(7),td:last-child,th:last-child { text-align:center; }
-    td:last-child { padding-right:0; width: 9.6%; }
+    td:last-child { padding-right:0; width: 28%; min-width: 248px; }
     td b { font-size: 1.1em; }
     tbody tr:hover { background:var(--field); }
     .empty-positions { height:170px; color: var(--muted); }
@@ -448,8 +453,9 @@
       border:none; text-decoration:underline; cursor:pointer;
       &:disabled { opacity:.55; cursor:default; }
     }
-    td:last-child button {
-      width: 100%; min-width:75px; border:1px solid var(--accent);
+    td:last-child button,
+    .position-row-actions button {
+      width: auto; min-width: 64px; padding: 5px 8px; border:1px solid var(--accent);
       border-radius:9px; text-decoration:none; font-weight:600;
       &:hover { background:var(--tint); }
     }
@@ -740,7 +746,7 @@ html.whiteBg .titleBarDropDown.futures-pairs {
     tr {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-areas: "pair pair pnl pnl" "size entry index liq" "stops stops close close";
+      grid-template-areas: "pair pair pnl pnl" "size entry index liq" "stops stops stops stops" "actions actions actions actions";
       align-items: center; gap: 12px; padding: 14px 6px;
       &:not(:last-child) { border-bottom: 1px solid var(--line); }
       td {
@@ -754,10 +760,11 @@ html.whiteBg .titleBarDropDown.futures-pairs {
         &:nth-child(5) { grid-area: liq; text-align: right; }
         &:nth-child(6) { grid-area: pnl; text-align: right; padding: 0; font-size: 16px; }
         &:nth-child(7) { grid-area: stops; }
-        &:last-child { grid-area: close; }
+        &:last-child { grid-area: actions; }
         &.empty-positions { grid-area: auto / 1 / auto / -1; line-height: 116px; text-align: center; }
         button { width: 100%; height: 38px; text-decoration: none; border-radius: 9px; background: var(--tint); font-weight: 600; }
-        &:last-child button { background: transparent; }
+        &:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+        &:last-child button { width: auto; flex: 1 1 calc(50% - 8px); min-width: 0; background: transparent; }
       }
     }
     .position-set { display: none; }
@@ -769,7 +776,7 @@ html.whiteBg .titleBarDropDown.futures-pairs {
 @container positions (max-width: 499px) {
   .iris-futures:is(:lang(zh), :lang(en)) .trading-list .position-summary tr {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "pair pnl" "size entry" "index liq" "stops close";
+    grid-template-areas: "pair pnl" "size entry" "index liq" "stops stops" "actions actions";
     td:nth-child(3) { text-align: right; }
   }
 }
@@ -778,6 +785,7 @@ html.whiteBg .titleBarDropDown.futures-pairs {
   .iris-futures:lang(en) .trading-list {
     .position-scroll { max-height: min(70vh, 560px); }
     .position-view { top: -53px; }
+    .position-close-all.el-button { top: -53px; }
     .footerList > .el-tabs > .el-tabs__header {
       .el-tabs__nav-wrap { padding-inline: 0; }
       .el-tabs__nav-prev, .el-tabs__nav-next, .el-tabs__active-bar { display: none; }

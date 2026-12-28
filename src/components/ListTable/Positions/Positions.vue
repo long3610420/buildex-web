@@ -1,5 +1,10 @@
 <template>
-  <div>
+  <div class="positions-panel" :class="{ 'is-futures': isFutures }">
+    <el-button
+      v-if="userInfo.userType !== enumCode.userType.MEMBER"
+      class="gradient-btn btnSolid position-close-all fz12 h25 plr10"
+      @click="isCloseAll = true"
+    >{{ $t('message.contract.clickClosePosition') }}</el-button>
     <button v-if="isFutures" type="button" class="position-view"
       :aria-label="$t('message.futures.details')" :title="$t('message.futures.details')"
       :aria-pressed="expanded" @click="expanded = !expanded">
@@ -45,7 +50,29 @@
               <span class="position-set">{{ $t('message.futures.set') }}</span>
               <span class="position-stops">{{ $t('message.contract.StopProfitLoss') }}</span>
             </button></td>
-            <td><button type="button" :disabled="pnl == null || !(Number(row.availableQuantity) > 0)" @click="targetData = row; isOpen = true">{{ $t('message.contract.closePosition') }}</button></td>
+            <td class="position-row-actions">
+              <button
+                v-if="row.marginMode == 2"
+                type="button"
+                :disabled="pnl == null || portfolioProfit == null"
+                @click="targetData = row; isMarginAdjustment = true"
+              >{{ $t('message.contract.marginAdjustment') }}</button>
+              <button
+                type="button"
+                :disabled="pnl == null || !(Number(row.availableQuantity) > 0)"
+                @click="targetData = row; isConversion = true"
+              >{{ $t('message.contract.transformation') }}</button>
+              <button
+                type="button"
+                :disabled="pnl == null || portfolioProfit == null"
+                @click="targetData = row; isScaleIn = true"
+              >{{ $t('message.contract.addPosition') }}</button>
+              <button
+                type="button"
+                :disabled="pnl == null || !(Number(row.availableQuantity) > 0)"
+                @click="targetData = row; isOpen = true"
+              >{{ $t('message.contract.closePosition') }}</button>
+            </td>
           </tr>
           <tr v-if="!summaryRows.length"><td colspan="8" class="empty-positions">{{ $t('el.table.emptyText') }}</td></tr>
         </tbody>
@@ -55,12 +82,6 @@
     <!-- 显示全部 s-->
     <div class="flex w100p pt5 plr25 tab-table-handle">
       <el-checkbox v-model="checked">{{ $t('message.contract.showAll') }}</el-checkbox>
-      <table v-if="userInfo.userType !== enumCode.userType.MEMBER">
-        <!-- 一键平仓-->
-        <el-button class="gradient-btn btnSolid fz12 h25 plr10" @click="isCloseAll = true">{{
-          $t('message.contract.clickClosePosition')
-        }}</el-button>
-      </table>
     </div>
     <!-- 显示全部 e-->
     <!-- 仓位 e -->
@@ -264,13 +285,13 @@
           fixed="right"
           header-align="center"
           :label="$t('message.contract.action')"
-          width="120"
+          :width="locale === 'en-US' ? 340 : 300"
         >
           <template slot-scope="scope">
-            <TradeActionDropDown v-if="rowProfit(scope.row) != null">
+            <div v-if="rowProfit(scope.row) != null" class="position-action-btns">
               <el-button
                 v-if="scope.row.marginMode == 2"
-                class="grayBtn mt3 mb5"
+                class="grayBtn"
                 :disabled="portfolioProfit == null"
                 plain
                 size="mini"
@@ -281,7 +302,7 @@
                 >{{ $t('message.contract.marginAdjustment') }}</el-button
               >
               <el-button
-                class="grayBtn mb5 ml0"
+                class="grayBtn"
                 :disabled="!(Number(scope.row.availableQuantity) > 0)"
                 plain
                 size="mini"
@@ -292,7 +313,7 @@
                 >{{ $t('message.contract.StopProfitLoss') }}</el-button
               >
               <el-button
-                class="grayBtn mb5 ml0"
+                class="grayBtn"
                 :disabled="!(Number(scope.row.availableQuantity) > 0)"
                 plain
                 size="mini"
@@ -302,9 +323,8 @@
                 "
                 >{{ $t('message.contract.transformation') }}</el-button
               >
-
               <el-button
-                class="grayBtn mb5 ml0"
+                class="grayBtn"
                 :disabled="portfolioProfit == null"
                 plain
                 size="mini"
@@ -314,9 +334,8 @@
                 "
                 >{{ $t('message.contract.addPosition') }}</el-button
               >
-
               <el-button
-                class="grayBtn ml0"
+                class="grayBtn"
                 :disabled="!(Number(scope.row.availableQuantity) > 0)"
                 plain
                 size="mini"
@@ -326,7 +345,7 @@
                 "
                 >{{ $t('message.contract.closePosition') }}</el-button
               >
-            </TradeActionDropDown>
+            </div>
             <span v-else>—</span>
           </template>
         </el-table-column>
@@ -429,7 +448,6 @@ import ScaleIn from '@/components/modal/ScaleIn.vue';
 import ClosePosition from '@/components/modal/ClosePosition.vue';
 import MarginAdjustment from '@/components/modal/MarginAdjustment.vue';
 import TablePagination from '@/components/TablePagination/index.vue';
-import TradeActionDropDown from '@/components/TradeActionDropDown/index.vue';
 @Component({
   components: {
     CoinIcon,
@@ -438,7 +456,6 @@ import TradeActionDropDown from '@/components/TradeActionDropDown/index.vue';
     ClosePosition,
     MarginAdjustment,
     TablePagination,
-    TradeActionDropDown,
   },
 })
 export default class Positions extends Vue {
@@ -924,4 +941,40 @@ export default class Positions extends Vue {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.positions-panel {
+  position: relative;
+}
+.position-close-all {
+  position: absolute;
+  z-index: 3;
+  right: 8px;
+  top: -42px;
+}
+.positions-panel.is-futures .position-close-all {
+  right: 36px;
+}
+.position-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.position-action-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  .grayBtn {
+    margin: 0 !important;
+  }
+}
+@media (max-width: 768px) {
+  .position-close-all {
+    top: -48px;
+  }
+}
+</style>
