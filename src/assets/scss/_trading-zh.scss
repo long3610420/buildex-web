@@ -96,7 +96,7 @@
     .el-table th .cell { font: 500 14px/1.5 roboto, var(--cjk); }
   }
   .trading-list {
-    .position-view { top: -42px; }
+    .position-toolbar { top: -40px; }
     .position-summary {
       min-width: 0;
       font-size: clamp(14px, 1.5cqi, 18px);

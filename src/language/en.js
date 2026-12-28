@@ -39,6 +39,7 @@ let EN = {
     tpSl: 'Take profit / Stop loss',
     total: 'Total',
     details: 'Details',
+    collapse: 'Collapse',
   },
   language: {
     cn: '简体中文',

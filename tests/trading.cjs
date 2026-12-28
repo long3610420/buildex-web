@@ -230,6 +230,9 @@ test('trade UI', async (t) => {
     const closeAll = page.locator('.position-close-all');
     await closeAll.waitFor();
     assert.equal(await page.locator('.trading-list .el-icon-caret-bottom').count(), 0);
+    assert.equal(await page.locator('.trading-list .el-icon-more, .trading-list .el-icon-s-fold').count(), 0);
+    assert.equal(await page.locator('.position-visualize').isVisible(), true);
+    assert.match(await page.locator('.position-visualize').innerText(), /Visualize/);
     const row = table.locator('tr').filter({ hasText: 'BTC/USDT' });
     assert.deepEqual(await row.locator('.position-row-actions button').allInnerTexts(), ['Switch', 'Increase', 'Close']);
     const stacked = async (locator) =>

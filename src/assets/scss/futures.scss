@@ -397,7 +397,7 @@
     .el-tabs__nav { padding-top: 0; }
     .el-tabs__item:nth-child(2) { padding-left: 10px !important; }
     > .el-tabs > .el-tabs__header { margin-right: 32px; }
-    &.has-position-close-all > .el-tabs > .el-tabs__header { margin-right: 168px; }
+    &.has-position-close-all > .el-tabs > .el-tabs__header { margin-right: 280px; }
     .el-tabs__item { font-size: var(--heading) !important; padding-inline: 1.45vw; line-height: 54px; height: 54px; }
     .tab-table-handle { background: var(--panel) !important; }
     .el-table {
@@ -415,14 +415,21 @@
 }
 
 .iris-futures .trading-list {
+  .position-toolbar {
+    position: absolute; z-index: 3; right: 0; top: -42px;
+    display: flex; align-items: center; gap: 8px;
+  }
   .position-view {
-    position: absolute; z-index: 2; right: 0; top: -44px;
     background: transparent; border: none; color: var(--muted);
-    cursor: pointer; font-size: 20px; padding: 5px;
+    cursor: pointer; font-size: 13px; padding: 5px; white-space: nowrap;
     &:hover { color: var(--accent); }
   }
+  .position-visualize {
+    color: var(--ink); font-size: 13px;
+    img { width: 18px; height: 18px; }
+  }
   .position-close-all.el-button {
-    position: absolute; z-index: 3; top: -42px; right: 36px;
+    position: static;
     height: 32px !important; padding: 0 12px !important; font-size: 13px !important;
   }
   .position-scroll { container: positions / inline-size; overflow: auto; max-height: 454px; }
@@ -509,11 +516,10 @@
     .trading-list .footerList.has-position-close-all > .el-tabs > .el-tabs__header {
       margin-right: 32px;
     }
-    .trading-list .position-close-all.el-button {
+    .trading-list .position-toolbar {
       position: static !important;
-      display: flex;
-      margin: 8px 0 8px auto;
-      width: fit-content;
+      justify-content: flex-end;
+      margin: 8px 0;
     }
     .position-scroll::-webkit-scrollbar { height: 4px; }
     .position-scroll::-webkit-scrollbar-thumb { background:var(--line); }
@@ -794,7 +800,7 @@ html.whiteBg .titleBarDropDown.futures-pairs {
 @media (max-width: 620px) {
   .iris-futures:lang(en) .trading-list {
     .position-scroll { max-height: min(70vh, 560px); }
-    .position-view { top: -53px; }
+    .position-toolbar { top: auto; }
     .footerList.has-position-close-all > .el-tabs > .el-tabs__header {
       margin-right: 32px;
     }
