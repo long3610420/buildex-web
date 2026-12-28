@@ -427,7 +427,7 @@
   }
   .position-scroll { container: positions / inline-size; overflow: auto; max-height: 454px; }
   .position-summary {
-    width: 100%; min-width: 1080px; border-collapse:collapse; white-space:nowrap;
+    width: 100%; min-width: 960px; border-collapse:collapse; white-space:nowrap;
     color: var(--ink); font-size: clamp(14px,1.14vw,18px);
     th, td { border-bottom: 1px solid var(--line); text-align:left; padding: 0 .6vw; }
     th { height: 50px; font-size: var(--body); color: var(--muted); font-weight: 500; position:sticky; top:0; background: var(--panel); }
