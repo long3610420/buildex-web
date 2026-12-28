@@ -38,8 +38,6 @@ let ZH = {
     amount: '数量',
     tpSl: '止盈止损',
     total: '累计',
-    details: '详情',
-    collapse: '收起',
   },
   language: {
     cn: '简体中文',
