@@ -23,7 +23,7 @@
 
           <!--  充币地址 s-->
           <OpenTypography overridesClass="mb mt20" variant="h4" color="whiteColor">
-            {{ $t('message.assets.chargingAddress') }}
+            {{ custodyDepositPlan.supported ? $t('message.assets.custodyContract') : $t('message.assets.chargingAddress') }}
           </OpenTypography>
           <div>
             <div class="address shadow-box border radius4" id="demo">
@@ -35,15 +35,21 @@
                 @click="handleCopy(address)"
                 alt=""
               />
-              <img v-else class="copy-icon" src="@/assets/image/jys/copy-icon.png" @click="handleCopy(tag)" alt="" />
+              <img v-else class="copy-icon" src="@/assets/image/jys/copy-icon.png" @click="handleCopy(address)" alt="" />
             </div>
           </div>
-          <div v-if="currency == '2'">
+          <div v-if="currency == '2' || custodyDepositPlan.supported">
+            <OpenTypography v-if="custodyDepositPlan.supported" overridesClass="mb mt10" variant="label-1" color="whiteColor">
+              {{ $t('message.assets.custodyAccountId') }}
+            </OpenTypography>
             <div class="plr address shadow-box border radius4">
               {{ tag }}
               <img v-if="isWhite" class="copy-icon" src="@/assets/image/jys/Copy.svg" @click="copyTag(tag)" alt="" />
               <img v-else class="copy-icon" src="@/assets/image/jys/copy-icon.png" @click="copyTag(tag)" alt="" />
             </div>
+          </div>
+          <div v-if="custodyDepositPlan.supported" class="wallet-deposit-hint mt10">
+            {{ $t('message.assets.custodyPlainTransferWarning') }}
           </div>
           <!--  充币地址 e-->
           <!-- 温馨提示 s-->
@@ -71,7 +77,7 @@
           </div>
         </div>
 
-        <div class="w200 h200 ml40">
+        <div class="w200 h200 ml40" v-if="!custodyDepositPlan.supported">
           <img class="qrcode-image w100p h100p" v-if="codeUrl" :src="codeUrl" alt="" />
         </div>
       </div>
@@ -80,12 +86,27 @@
         <OpenTypography overridesClass="mb" variant="h4" color="whiteColor">
           {{ $t('message.assets.walletDeposit') }}
         </OpenTypography>
-        <div v-if="!walletDepositPlan.supported" class="wallet-deposit-hint">
-          {{ walletDepositHint }}
+        <div v-if="!walletDepositAvailable" class="wallet-deposit-hint">
+          {{ custodyDepositHint }}
         </div>
         <div v-else>
           <div class="wallet-deposit-hint mb15">
             {{ $t('message.assets.walletDepositHint') }}
+          </div>
+          <div v-if="custodyDepositPlan.supported" class="wallet-deposit-hint mb15">
+            {{ $t('message.assets.custodyContract') }}:
+            <span class="wallet-tx-hash" @click="handleCopy(custodyDepositPlan.contractAddress)">
+              {{ custodyDepositPlan.contractAddress }}
+            </span>
+          </div>
+          <div v-if="custodyDepositPlan.supported" class="wallet-deposit-hint mb15">
+            {{ $t('message.assets.custodyAccountId') }}:
+            <span class="wallet-tx-hash" @click="handleCopy(custodyDepositPlan.accountId)">
+              {{ custodyDepositPlan.accountId }}
+            </span>
+          </div>
+          <div v-if="custodyDepositPlan.supported" class="wallet-deposit-hint mb15">
+            {{ $t('message.assets.custodyPlainTransferWarning') }}
           </div>
           <div class="flex lt ac wrap mb15">
             <el-button
@@ -127,10 +148,19 @@
           </el-button>
         </div>
         <div v-if="walletTxHash" class="wallet-deposit-result mt15">
-          {{ $t('message.assets.walletDepositSuccess') }}
+          {{ depositCreditMessage }}
           <span class="wallet-tx-hash" @click="handleCopy(walletTxHash)">
             {{ $t('message.assets.walletDepositTxHash') }}: {{ walletTxHash }}
           </span>
+          <el-button
+            v-if="depositCreditState === 'pending'"
+            class="submit-button mt15"
+            type="warning"
+            :loading="depositCreditPolling"
+            @click="refreshDepositCredit"
+          >
+            {{ $t('message.assets.custodyDepositRefresh') }}
+          </el-button>
         </div>
         <div v-if="walletError" class="wallet-deposit-error mt15">
           {{ walletError }}
@@ -191,6 +221,11 @@ import {
   shortenWalletAddress,
 } from '@/utils/walletDeposit';
 import { isWalletUserRejected } from '@/utils/web3';
+import { fetchCustodyConfig, resolveDepositCredit } from '@/serve/custodyClient';
+import { resolveCustodyDepositPlan } from '@/utils/custodyPayload';
+import { sendCustodyDeposit } from '@/utils/custodyContract';
+import { emptyCustodyConfig } from '@/config/custody';
+import { matchEvmChain } from '@/utils/walletDepositChain';
 
 @Component({
   components: {
@@ -225,6 +260,11 @@ export default class ChargeCurrency extends Vue {
   public walletDepositing: boolean = false;
   public walletTxHash: string = '';
   public walletError: string = '';
+  public custodyConfig: any = emptyCustodyConfig();
+  public depositCreditState: string = '';
+  public depositCreditPolling: boolean = false;
+  private depositCreditTimer: any = null;
+  private depositCreditAttempts: number = 0;
   private pickerOptions: any = {
     disabledDate(time) {
       return time.getTime() > Date.now();
@@ -256,12 +296,24 @@ export default class ChargeCurrency extends Vue {
     this.getCurrencyList(1);
   }
 
+  beforeDestroy() {
+    this.stopDepositCreditPoll();
+  }
+
   get isWhite() {
     return this.$store.state.dictionary.theme === 'whiteBg';
   }
 
   get selectedChain() {
     return this.chainList?.find((item: any) => this.chainCode == item.code) || null;
+  }
+
+  get custodyDepositPlan() {
+    return resolveCustodyDepositPlan({
+      config: this.custodyConfig,
+      chain: this.selectedChain,
+      accountId: this.custodyConfig?.accountId || this.tag,
+    });
   }
 
   get walletDepositPlan() {
@@ -273,12 +325,29 @@ export default class ChargeCurrency extends Vue {
     });
   }
 
-  get walletDepositHint() {
-    const reason = this.walletDepositPlan.reason;
-    if (reason === 'needAddress') return this.$t('message.assets.walletDepositNeedAddress');
-    if (reason === 'needContract') return this.$t('message.assets.walletDepositNeedContract');
+  get walletDepositAvailable() {
+    return this.custodyDepositPlan.supported || (!this.custodyConfig?.enabled && this.walletDepositPlan.supported);
+  }
+
+  get custodyDepositHint() {
+    if (this.custodyDepositPlan.supported) return '';
+    const reason = this.custodyDepositPlan.reason;
+    if (reason === 'needAccount') return this.$t('message.assets.custodyDepositNeedAccount');
+    if (reason === 'needContract') return this.$t('message.assets.custodyDepositNeedContract');
     if (reason === 'unknownChain') return this.$t('message.assets.walletDepositUnknownChain');
+    if (reason === 'nonEvm') return this.$t('message.assets.walletDepositUnsupported');
+    if (this.walletDepositPlan.reason === 'needAddress') return this.$t('message.assets.walletDepositNeedAddress');
+    if (this.walletDepositPlan.reason === 'needContract') return this.$t('message.assets.walletDepositNeedContract');
+    if (this.walletDepositPlan.reason === 'unknownChain') return this.$t('message.assets.walletDepositUnknownChain');
+    if (reason === 'notConfigured') return this.$t('message.assets.custodyDepositNotConfigured');
     return this.$t('message.assets.walletDepositUnsupported');
+  }
+
+  get depositCreditMessage() {
+    if (this.depositCreditState === 'credited') return this.$t('message.assets.custodyDepositCredited');
+    if (this.depositCreditState === 'failed') return this.$t('message.assets.custodyDepositFailed');
+    if (this.depositCreditState === 'pending') return this.$t('message.assets.custodyDepositPending');
+    return this.$t('message.assets.walletDepositSuccess');
   }
 
   get shortWalletAddress() {
@@ -312,6 +381,8 @@ export default class ChargeCurrency extends Vue {
     this.walletAmount = '';
     this.walletTxHash = '';
     this.walletError = '';
+    this.depositCreditState = '';
+    this.stopDepositCreditPoll();
     this.getChainInfo();
   }
 
@@ -360,6 +431,8 @@ export default class ChargeCurrency extends Vue {
     if (!chainCode || isNaN(currencyId)) return;
     this.walletTxHash = '';
     this.walletError = '';
+    this.depositCreditState = '';
+    this.stopDepositCreditPoll();
     userApi.getChargeAddress(currencyId, chainCode).then((res: any) => {
       if (res.code === 1) {
         this.address = res.data.walletAddress.address;
@@ -369,6 +442,20 @@ export default class ChargeCurrency extends Vue {
         this.$toast.error(res.message);
       }
     });
+    this.loadCustodyConfig();
+  }
+
+  async loadCustodyConfig() {
+    if (!this.currency || !this.chainCode) {
+      this.custodyConfig = emptyCustodyConfig();
+      return;
+    }
+    const matched = matchEvmChain(this.selectedChain);
+    try {
+      this.custodyConfig = await fetchCustodyConfig(this.currency, this.chainCode, matched?.chainId);
+    } catch (err) {
+      this.custodyConfig = emptyCustodyConfig();
+    }
   }
 
   async connectDepositWallet() {
@@ -399,16 +486,67 @@ export default class ChargeCurrency extends Vue {
     if (code === 'insufficient') return this.$t('message.assets.walletDepositInsufficient');
     if (code === 'insufficientGas') return this.$t('message.assets.walletDepositInsufficientGas');
     if (code === 'chainMismatch') return this.$t('message.assets.walletDepositChainMismatch');
-    if (code === 'unsupported') return this.walletDepositHint;
+    if (code === 'unsupported') return this.custodyDepositHint;
     return message || this.$t('message.assets.walletDepositFailed');
+  }
+
+  stopDepositCreditPoll() {
+    if (this.depositCreditTimer) {
+      clearInterval(this.depositCreditTimer);
+      this.depositCreditTimer = null;
+    }
+    this.depositCreditPolling = false;
+  }
+
+  async refreshDepositCredit() {
+    if (!this.walletTxHash) return;
+    this.depositCreditPolling = true;
+    try {
+      const status = await resolveDepositCredit({
+        txHash: this.walletTxHash,
+        currencyId: this.currency,
+      });
+      if (status.credited) {
+        this.depositCreditState = 'credited';
+        this.stopDepositCreditPoll();
+        this.reloadDepositRecords();
+        return;
+      }
+      if (status.status === 'failed') {
+        this.depositCreditState = 'failed';
+        this.stopDepositCreditPoll();
+        this.reloadDepositRecords();
+        return;
+      }
+      this.depositCreditState = 'pending';
+    } finally {
+      this.depositCreditPolling = false;
+    }
+  }
+
+  startDepositCreditPoll() {
+    this.stopDepositCreditPoll();
+    this.depositCreditAttempts = 0;
+    this.depositCreditState = 'pending';
+    this.refreshDepositCredit();
+    this.depositCreditTimer = setInterval(() => {
+      this.depositCreditAttempts += 1;
+      if (this.depositCreditAttempts > 30) {
+        this.stopDepositCreditPoll();
+        return;
+      }
+      this.refreshDepositCredit();
+    }, 4000);
   }
 
   async submitWalletDeposit() {
     if (this.walletDepositing) return;
     this.walletError = '';
     this.walletTxHash = '';
-    if (!this.walletDepositPlan.supported) {
-      this.walletError = this.walletDepositHint as string;
+    this.depositCreditState = '';
+    this.stopDepositCreditPoll();
+    if (!this.walletDepositAvailable) {
+      this.walletError = this.custodyDepositHint as string;
       this.$toast.error(this.walletError);
       return;
     }
@@ -421,13 +559,25 @@ export default class ChargeCurrency extends Vue {
 
     this.walletDepositing = true;
     try {
-      const result = await sendWalletDeposit({
-        plan: this.walletDepositPlan,
-        amount: this.walletAmount,
-      });
+      const result = this.custodyDepositPlan.supported
+        ? await sendCustodyDeposit({
+            chainId: this.custodyDepositPlan.chainId as number,
+            contractAddress: this.custodyDepositPlan.contractAddress as string,
+            amount: this.walletAmount,
+            accountId: this.custodyDepositPlan.accountId as string,
+            isNative: this.custodyDepositPlan.isNative,
+            tokenAddress: this.custodyDepositPlan.tokenAddress,
+            decimals: this.custodyDepositPlan.decimals,
+          })
+        : await sendWalletDeposit({
+            plan: this.walletDepositPlan,
+            amount: this.walletAmount,
+          });
       if (result.ok && result.hash) {
         this.walletTxHash = result.hash;
-        this.$toast.success(this.$t('message.assets.walletDepositSuccess'));
+        this.depositCreditState = 'pending';
+        this.$toast.success(this.$t('message.assets.custodyDepositPending'));
+        this.startDepositCreditPoll();
         return;
       }
       this.walletError = this.walletDepositErrorText(result.code, result.message) as string;
@@ -461,6 +611,14 @@ export default class ChargeCurrency extends Vue {
       .catch(() => {
         this.$toast.success(this.$t('message.assets.copyFail'));
       });
+  }
+
+  reloadDepositRecords() {
+    userApi.getCurrencyList(this.chooseCurrency, '', this.pageSize, 1).then((res: any) => {
+      if (res.code === 1 && res.data.depositList) {
+        this.depositList = res.data.depositList;
+      }
+    });
   }
 
   //充币记录

@@ -77,6 +77,9 @@ const apiConfig: any = {
     getWithDrawList:`${commonConfig.exchange}/user/withdraw/order/list`,
     getWithdrawInfo:`${commonConfig.exchange}/user/withdraw/order/withdrawInfo`,
     withdrawCurrency:`${commonConfig.exchange}/user/withdraw/order/add`,
+    custodyConfig:`${commonConfig.exchange}/user/custody/config`,
+    custodyWithdrawTicket:`${commonConfig.exchange}/user/custody/withdraw/ticket`,
+    custodyWithdrawSubmitTx:`${commonConfig.exchange}/user/custody/withdraw/submitTx`,
     checkTradePsw:`${commonConfig.exchange}/user/trade_pwd/check`,
     getTransferList:`${commonConfig.exchange}/user/transfer/account/list`,
     assetCycleList:`${commonConfig.exchange}/user/transfer/asset/snapshotList`,//资产折现周期数据

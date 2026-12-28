@@ -5,16 +5,28 @@ import { configureChains, createClient } from '@wagmi/core';
 import { getAccount } from '@wagmi/core';
 import { signMessage } from '@wagmi/core';
 import { arbitrum, bsc, mainnet, optimism, polygon } from '@wagmi/core/chains';
+import type { Chain } from '@wagmi/core';
 import { Web3Modal } from '@web3modal/html';
 import { EthereumClient, w3mConnectors, w3mProvider } from '@web3modal/ethereum';
 import { utils } from 'ethers';
+
+const heco: Chain = {
+  id: 128,
+  name: 'Huobi ECO Chain',
+  network: 'heco',
+  nativeCurrency: { name: 'HT', symbol: 'HT', decimals: 18 },
+  rpcUrls: {
+    default: { http: ['https://http-mainnet.hecochain.com'] },
+    public: { http: ['https://http-mainnet.hecochain.com'] },
+  },
+};
 // declare global {
 //     interface Window {
 //         ethereum: any
 //     }
 // }
 
-const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon, bsc, optimism];
+const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon, bsc, optimism, heco];
 const DEFAULT_PROJECT_ID = '35e7fa9843a9d13142b1845ec5e59f02';
 const W3M_PROJECT_ID = process.env.VUE_APP_WALLETCONNECT_PROJECT_ID || DEFAULT_PROJECT_ID;
 
