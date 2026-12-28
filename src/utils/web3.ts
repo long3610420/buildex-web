@@ -229,7 +229,7 @@ export const createWeb3modal = () => {
   const { provider } = configureChains(SUPPORTED_CHAINS, [w3mProvider({ projectId: W3M_PROJECT_ID })]);
   const wagmiClient = createClient({
     autoConnect: true,
-    connectors: w3mConnectors({ projectId: W3M_PROJECT_ID, version: 1, chains: SUPPORTED_CHAINS }),
+    connectors: w3mConnectors({ projectId: W3M_PROJECT_ID, version: 2, chains: SUPPORTED_CHAINS }),
     provider,
   });
   const ethereumClient = new EthereumClient(wagmiClient, SUPPORTED_CHAINS);
