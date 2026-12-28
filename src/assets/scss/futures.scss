@@ -419,11 +419,6 @@
     position: absolute; z-index: 3; right: 0; top: -42px;
     display: flex; align-items: center; gap: 8px;
   }
-  .position-view {
-    background: transparent; border: none; color: var(--muted);
-    cursor: pointer; font-size: 13px; padding: 5px; white-space: nowrap;
-    &:hover { color: var(--accent); }
-  }
   .position-visualize {
     color: var(--ink); font-size: 13px;
     img { width: 18px; height: 18px; }

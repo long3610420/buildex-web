@@ -19,11 +19,6 @@
         class="gradient-btn btnSolid position-close-all fz12 h25 plr10"
         @click="isCloseAll = true"
       >{{ $t('message.contract.clickClosePosition') }}</el-button>
-      <button v-if="isFutures" type="button" class="position-view"
-        :aria-label="$t('message.futures.details')" :title="$t('message.futures.details')"
-        :aria-pressed="expanded" @click="expanded = !expanded">
-        {{ expanded ? $t('message.futures.collapse') : $t('message.futures.details') }}
-      </button>
     </div>
     <div v-if="isFutures && !expanded" class="position-scroll">
       <table class="position-summary">
@@ -982,8 +977,7 @@ export default class Positions extends Vue {
   align-items: center;
   gap: 8px;
 }
-.position-visualize,
-.position-view {
+.position-visualize {
   display: inline-flex;
   align-items: center;
   gap: 6px;

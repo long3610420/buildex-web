@@ -38,8 +38,6 @@ let TW = {
     amount: '數量',
     tpSl: '止盈止損',
     total: '累計',
-    details: '詳情',
-    collapse: '收起',
   },
   language: {
     cn: '简体中文',

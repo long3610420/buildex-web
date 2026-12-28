@@ -233,6 +233,8 @@ test('trade UI', async (t) => {
     assert.equal(await page.locator('.trading-list .el-icon-more, .trading-list .el-icon-s-fold').count(), 0);
     assert.equal(await page.locator('.position-visualize').isVisible(), true);
     assert.match(await page.locator('.position-visualize').innerText(), /Visualize/);
+    assert.equal(await page.locator('.position-view').count(), 0);
+    assert.equal(await page.locator('.position-toolbar').getByText(/Details|Collapse|详情|收起/).count(), 0);
     const row = table.locator('tr').filter({ hasText: 'BTC/USDT' });
     assert.deepEqual(await row.locator('.position-row-actions button').allInnerTexts(), ['Switch', 'Increase', 'Close']);
     const horizontal = async (locator) =>
@@ -247,7 +249,9 @@ test('trade UI', async (t) => {
         }),
       );
     assert.equal(await horizontal(row.locator('.position-row-actions button')), true);
-    await page.locator('.position-view').click();
+    await page.evaluate(() => {
+      document.querySelector('.positions-panel').__vue__.expanded = true;
+    });
     const expanded = page.locator('.trading-list .el-table__fixed-right .position-action-btns').first();
     await expanded.waitFor();
     assert.deepEqual(await expanded.locator('button').allInnerTexts(), ['TP/SL', 'Switch', 'Increase', 'Close']);
@@ -260,7 +264,9 @@ test('trade UI', async (t) => {
     }));
     assert.equal(overflow.wraps, false);
     assert.match(overflow.overflowX, /auto|scroll/);
-    await page.locator('.position-view').click();
+    await page.evaluate(() => {
+      document.querySelector('.positions-panel').__vue__.expanded = false;
+    });
     await page.getByRole('tab', { name: /Open orders/ }).click();
     await closeAll.waitFor({ state: 'hidden' });
     await page.getByRole('tab', { name: /Positions/ }).click();
@@ -364,11 +370,15 @@ test('trade UI', async (t) => {
   });
   await t.test('filtering to one pair leaves account equity unchanged', async () => {
     const before = await balances();
-    await page.locator('.position-view').click();
+    await page.evaluate(() => {
+      document.querySelector('.positions-panel').__vue__.expanded = true;
+    });
     await page.locator('.tab-table-handle .el-checkbox').click();
     const after = await balances();
     await page.locator('.tab-table-handle .el-checkbox').click();
-    await page.locator('.position-view').click();
+    await page.evaluate(() => {
+      document.querySelector('.positions-panel').__vue__.expanded = false;
+    });
     assert.deepEqual(after, before);
   });
   await positions({ ...btc, availableQuantity: 0 });
