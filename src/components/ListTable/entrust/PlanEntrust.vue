@@ -117,7 +117,7 @@
           fixed="right"
           header-align="center"
           :label="$t('message.contract.action')"
-          :width="locale === 'en-US' ? 112 : 96"
+          :width="locale === 'en-US' ? 168 : 148"
         >
           <template slot-scope="scope">
             <div class="order-action-btns">
@@ -418,13 +418,17 @@ export default class PlanEntrust extends Vue {
 <style lang="scss" scoped>
 .order-action-btns {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   flex-wrap: nowrap;
-  align-items: stretch;
+  align-items: center;
   gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 4px 0;
   .grayBtn {
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
     margin: 0 !important;
     white-space: nowrap;
   }

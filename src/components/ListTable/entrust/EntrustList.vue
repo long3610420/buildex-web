@@ -111,7 +111,7 @@
         header-align="center"
         :label="$t('message.contract.action')"
         key="11"
-        :width="locale === 'en-US' ? 120 : 140"
+        :width="locale === 'en-US' ? 176 : 196"
       >
         <template slot-scope="scope">
           <div class="order-action-btns">
@@ -291,13 +291,17 @@ export default class EntrustList extends Vue {
 <style lang="scss" scoped>
 .order-action-btns {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   flex-wrap: nowrap;
-  align-items: stretch;
+  align-items: center;
   gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 4px 0;
   .grayBtn {
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
     margin: 0 !important;
     white-space: nowrap;
   }
