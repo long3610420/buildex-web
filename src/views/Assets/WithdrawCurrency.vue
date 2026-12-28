@@ -103,8 +103,8 @@
                 <div>Note :</div>
                 <div class="ml5 w1 cover">
                   {{ $t('message.assets.withdrawNote') }}
-                  <!-- {{$t('message.assets.withTip1')}}<br>
-                                  {{$t('message.assets.withTip2')}} -->
+                  <div v-if="custodyWithdrawEnabled" class="mt10">{{ $t('message.assets.custodyWithdrawHint') }}</div>
+                  <div v-else class="mt10">{{ $t('message.assets.custodyWithdrawNotConfigured') }}</div>
                 </div>
               </div>
             </div>
@@ -200,6 +200,69 @@
           ></security-verification>
           <!-- 安全验证弹窗 e-->
         </el-form>
+        <div v-if="custodyTicket || custodyPendingSign || custodyTxHash" class="custody-withdraw mt20">
+          <div v-if="custodyPendingSign || (custodyTicket && !custodyTicket.ready && !custodyTxHash)" class="wallet-deposit-hint">
+            {{ $t('message.assets.custodyWithdrawPendingSign') }}
+            <div v-if="custodyTicket" class="mt10">{{ $t('message.assets.custodyWithdrawId') }}: {{ custodyTicket.withdrawId }}</div>
+            <el-button
+              class="submit-button mt15"
+              type="warning"
+              :loading="custodyTicketPolling"
+              @click="refreshCustodyTicket"
+            >
+              {{ $t('message.assets.custodyWithdrawRefresh') }}
+            </el-button>
+          </div>
+          <div v-if="custodyTicket && custodyTicket.ready && !custodyTxHash" class="wallet-deposit-hint">
+            {{ $t('message.assets.custodyWithdrawReady') }}
+            <div class="mt10">{{ $t('message.assets.custodyWithdrawId') }}: {{ custodyTicket.withdrawId }}</div>
+            <div class="flex lt ac wrap mt15">
+              <el-button
+                class="submit-button"
+                type="warning"
+                :loading="walletConnecting"
+                :disabled="custodySubmitting"
+                @click="connectWithdrawWallet"
+              >
+                {{
+                  walletAddress
+                    ? $t('message.assets.walletDepositConnected')
+                    : $t('message.assets.walletDepositConnect')
+                }}
+              </el-button>
+              <span v-if="walletAddress" class="ml15">{{ shortWalletAddress }}</span>
+            </div>
+            <el-button
+              class="submit-button mt15"
+              type="warning"
+              :loading="custodySubmitting"
+              :disabled="!walletAddress || walletConnecting"
+              @click="submitCustodyWithdrawTx"
+            >
+              {{ $t('message.assets.custodyWithdrawSubmitChain') }}
+            </el-button>
+          </div>
+          <div v-if="custodyTxHash" class="wallet-deposit-result mt10">
+            {{
+              custodyArrived
+                ? $t('message.assets.custodyWithdrawArrived')
+                : custodyChainConfirmed
+                  ? $t('message.assets.custodyWithdrawSuccess')
+                  : $t('message.assets.walletDepositSuccess')
+            }}
+            <div>{{ $t('message.assets.walletDepositTxHash') }}: {{ custodyTxHash }}</div>
+            <el-button
+              v-if="!custodyArrived"
+              class="submit-button mt15"
+              type="warning"
+              :loading="custodyArrivalPolling"
+              @click="refreshCustodyArrival"
+            >
+              {{ $t('message.assets.custodyWithdrawRefresh') }}
+            </el-button>
+          </div>
+          <div v-if="custodyError" class="wallet-deposit-error mt10">{{ custodyError }}</div>
+        </div>
       </div>
       <!-- 提币列表 s-->
       <div class="mt25 shadow-box border">
@@ -297,6 +360,18 @@ import SecurityVerification from '@/components/securityVerification/securityVeri
 import TablePagination from '@/components/TablePagination/index.vue';
 import { sub } from '@/utils/decimal';
 import OpenTypography from '@/components/open-typography.vue';
+import { connectWalletForDeposit, getConnectedWalletAddress, shortenWalletAddress } from '@/utils/walletDeposit';
+import { isWalletUserRejected } from '@/utils/web3';
+import {
+  fetchCustodyConfig,
+  fetchCustodyWithdrawTicket,
+  requestCustodyWithdraw,
+  resolveWithdrawArrival,
+  submitCustodyWithdrawTx as recordCustodyWithdrawTx,
+} from '@/serve/custodyClient';
+import { sendCustodyWithdraw } from '@/utils/custodyContract';
+import { emptyCustodyConfig } from '@/config/custody';
+import { isNonEvmChain, matchEvmChain } from '@/utils/walletDepositChain';
 
 @Component({
   components: {
@@ -334,8 +409,94 @@ export default class WithdrawCurrency extends Vue {
     tradePwd: '',
     withdrawType: 1,
   };
+  public custodyConfig: any = emptyCustodyConfig();
+  public custodyTicket: any = null;
+  public custodyPendingSign: boolean = false;
+  public custodyTxHash: string = '';
+  public custodyChainConfirmed: boolean = false;
+  public custodyArrived: boolean = false;
+  public custodySubmitting: boolean = false;
+  public custodyError: string = '';
+  public custodyTicketPolling: boolean = false;
+  public custodyArrivalPolling: boolean = false;
+  public walletAddress: string = '';
+  public walletConnecting: boolean = false;
+  private custodyTicketTimer: any = null;
+  private custodyArrivalTimer: any = null;
+  private custodyTicketAttempts: number = 0;
+  private custodyArrivalAttempts: number = 0;
 
-  created() {}
+  created() {
+    this.restoreCustodyTicket();
+  }
+
+  beforeDestroy() {
+    this.stopCustodyTicketPoll();
+    this.stopCustodyArrivalPoll();
+  }
+
+  get selectedChain() {
+    return this.chainList?.find((item: any) => this.form.chainCode == item.code) || null;
+  }
+
+  get custodyWithdrawEnabled() {
+    if (!this.custodyConfig?.enabled) return false;
+    if (isNonEvmChain(this.selectedChain)) return false;
+    const matched = matchEvmChain(this.selectedChain);
+    return Boolean(matched && matched.chainId === this.custodyConfig.chainId);
+  }
+
+  get shortWalletAddress() {
+    return shortenWalletAddress(this.walletAddress);
+  }
+
+  async loadCustodyConfig() {
+    if (!this.form.currencyId || !this.form.chainCode) {
+      this.custodyConfig = emptyCustodyConfig();
+      return;
+    }
+    const matched = matchEvmChain(this.selectedChain);
+    try {
+      this.custodyConfig = await fetchCustodyConfig(this.form.currencyId, this.form.chainCode, matched?.chainId);
+    } catch (err) {
+      this.custodyConfig = emptyCustodyConfig();
+    }
+  }
+
+  restoreCustodyTicket() {
+    try {
+      const raw = sessionStorage.getItem('custodyWithdrawTicket');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved?.ticket) {
+        this.custodyTicket = saved.ticket;
+        this.custodyTxHash = saved.txHash || '';
+        this.custodyChainConfirmed = Boolean(saved.confirmed);
+        this.custodyArrived = Boolean(saved.arrived);
+        this.custodyPendingSign = Boolean(saved.ticket && !saved.ticket.ready && !saved.txHash);
+        if (this.custodyPendingSign) this.startCustodyTicketPoll();
+        if (this.custodyTxHash && !this.custodyArrived) this.startCustodyArrivalPoll();
+      }
+    } catch (err) {
+      sessionStorage.removeItem('custodyWithdrawTicket');
+    }
+  }
+
+  persistCustodyTicket() {
+    if (!this.custodyTicket) {
+      sessionStorage.removeItem('custodyWithdrawTicket');
+      return;
+    }
+    sessionStorage.setItem(
+      'custodyWithdrawTicket',
+      JSON.stringify({
+        ticket: this.custodyTicket,
+        txHash: this.custodyTxHash,
+        confirmed: this.custodyChainConfirmed,
+        arrived: this.custodyArrived,
+      }),
+    );
+  }
 
   private pickerOptions: any = {
     disabledDate(time) {
@@ -523,6 +684,74 @@ export default class WithdrawCurrency extends Vue {
     });
   }
 
+  async connectWithdrawWallet() {
+    if (this.walletConnecting) return;
+    this.walletConnecting = true;
+    this.custodyError = '';
+    try {
+      const address = await connectWalletForDeposit();
+      if (!address) {
+        this.custodyError = this.$t('message.assets.walletDepositConnectRejected') as string;
+        this.$toast.error(this.custodyError);
+        return;
+      }
+      this.walletAddress = address;
+    } catch (err: any) {
+      this.custodyError = isWalletUserRejected(err)
+        ? (this.$t('message.assets.walletDepositConnectRejected') as string)
+        : err?.message || (this.$t('message.assets.custodyWithdrawFailed') as string);
+      this.$toast.error(this.custodyError);
+    } finally {
+      this.walletConnecting = false;
+    }
+  }
+
+  async submitCustodyWithdrawTx() {
+    if (this.custodySubmitting || !this.custodyTicket) return;
+    this.custodyError = '';
+    if (!this.walletAddress) {
+      await this.connectWithdrawWallet();
+      if (!this.walletAddress) {
+        this.custodyError = this.$t('message.assets.custodyWithdrawNeedWallet') as string;
+        return;
+      }
+    } else {
+      this.walletAddress = getConnectedWalletAddress() || this.walletAddress;
+    }
+    this.custodySubmitting = true;
+    try {
+      const result = await sendCustodyWithdraw({
+        ticket: this.custodyTicket,
+        chainId: this.custodyTicket.chainId || this.custodyConfig.chainId,
+        contractAddress: this.custodyTicket.contractAddress || this.custodyConfig.contractAddress,
+      });
+      if (result.ok && result.hash && result.confirmed) {
+        this.custodyTxHash = result.hash;
+        this.custodyChainConfirmed = true;
+        this.persistCustodyTicket();
+        await recordCustodyWithdrawTx({ orderId: this.custodyTicket.orderId, txid: result.hash });
+        this.$toast.success(this.$t('message.assets.custodyWithdrawSuccess'));
+        this.startCustodyArrivalPoll();
+        this.getWithdrawInfo();
+        this.withDrawList = [];
+        this.getWithDrawList(1);
+        return;
+      }
+      this.custodyError =
+        result.code === 'rejected'
+          ? (this.$t('message.assets.walletDepositRejected') as string)
+          : result.message || (this.$t('message.assets.custodyWithdrawFailed') as string);
+      this.$toast.error(this.custodyError);
+    } catch (err: any) {
+      this.custodyError = isWalletUserRejected(err)
+        ? (this.$t('message.assets.walletDepositRejected') as string)
+        : err?.message || (this.$t('message.assets.custodyWithdrawFailed') as string);
+      this.$toast.error(this.custodyError);
+    } finally {
+      this.custodySubmitting = false;
+    }
+  }
+
   //普通转账提币
   submitWithdraw() {
     const form = this.$refs.form as Form;
@@ -531,18 +760,55 @@ export default class WithdrawCurrency extends Vue {
       let data = this.form;
       data = { ...data, fee: this.serviceCharge };
       this.loading = true;
-      userApi.withdrawCurrency(data).then((result: any) => {
+      this.custodyError = '';
+      this.custodyPendingSign = false;
+      this.custodyTxHash = '';
+      this.custodyChainConfirmed = false;
+      this.custodyArrived = false;
+      this.stopCustodyTicketPoll();
+      this.stopCustodyArrivalPoll();
+      const submit = this.custodyWithdrawEnabled
+        ? requestCustodyWithdraw(data)
+        : userApi.withdrawCurrency(data).then((result: any) => ({
+            ok: result?.code === 1,
+            message: result?.message,
+            ticket: null,
+            raw: result,
+          }));
+      Promise.resolve(submit).then((result: any) => {
         this.loading = false;
         this.isShow = false;
         (this.$refs.sv as any).hide();
-        if (result.code === 1) {
-          this.$toast.success(this.$t('message.assets.submitSuccess'));
-          this.getWithdrawInfo();
-          this.withDrawList = [];
-          this.getWithDrawList(1);
-        } else {
-          this.$toast.error(result.message);
+        if (!result?.ok && result?.raw?.code !== 1) {
+          this.$toast.error(result?.message || result?.raw?.message);
+          return;
         }
+        this.getWithdrawInfo();
+        this.withDrawList = [];
+        this.getWithDrawList(1);
+        if (!this.custodyWithdrawEnabled) {
+          this.$toast.success(this.$t('message.assets.submitSuccess'));
+          return;
+        }
+        if (result.ticket) {
+          this.custodyTicket = result.ticket;
+          this.custodyPendingSign = !result.ticket.ready;
+          this.persistCustodyTicket();
+          if (result.ticket.ready) {
+            this.$toast.success(this.$t('message.assets.custodyWithdrawReady'));
+          } else {
+            this.startCustodyTicketPoll();
+            this.$toast.success(this.$t('message.assets.custodyWithdrawPendingSign'));
+          }
+          return;
+        }
+        this.custodyTicket = result.orderId
+          ? { orderId: result.orderId, withdrawId: '', ready: false }
+          : null;
+        this.custodyPendingSign = true;
+        this.persistCustodyTicket();
+        this.startCustodyTicketPoll();
+        this.$toast.success(this.$t('message.assets.custodyWithdrawPendingSign'));
       });
     });
   }
@@ -576,6 +842,97 @@ export default class WithdrawCurrency extends Vue {
       console.log('userInfo', this.userInfo);
       console.log('this.withdrawQuantity:', this.withdrawQuantity);
     });
+    this.loadCustodyConfig();
+  }
+
+  stopCustodyTicketPoll() {
+    if (this.custodyTicketTimer) {
+      clearInterval(this.custodyTicketTimer);
+      this.custodyTicketTimer = null;
+    }
+    this.custodyTicketPolling = false;
+  }
+
+  async refreshCustodyTicket() {
+    const orderId = this.custodyTicket?.orderId;
+    if (!orderId) return;
+    this.custodyTicketPolling = true;
+    try {
+      const ticket = await fetchCustodyWithdrawTicket(orderId);
+      if (ticket) {
+        this.custodyTicket = ticket;
+        this.custodyPendingSign = !ticket.ready;
+        this.persistCustodyTicket();
+        if (ticket.ready) {
+          this.stopCustodyTicketPoll();
+          this.$toast.success(this.$t('message.assets.custodyWithdrawReady'));
+        }
+      }
+    } finally {
+      this.custodyTicketPolling = false;
+    }
+  }
+
+  startCustodyTicketPoll() {
+    this.stopCustodyTicketPoll();
+    this.custodyTicketAttempts = 0;
+    this.refreshCustodyTicket();
+    this.custodyTicketTimer = setInterval(() => {
+      this.custodyTicketAttempts += 1;
+      if (this.custodyTicketAttempts > 45) {
+        this.stopCustodyTicketPoll();
+        return;
+      }
+      this.refreshCustodyTicket();
+    }, 4000);
+  }
+
+  stopCustodyArrivalPoll() {
+    if (this.custodyArrivalTimer) {
+      clearInterval(this.custodyArrivalTimer);
+      this.custodyArrivalTimer = null;
+    }
+    this.custodyArrivalPolling = false;
+  }
+
+  async refreshCustodyArrival() {
+    const orderId = this.custodyTicket?.orderId;
+    if (!orderId) return;
+    this.custodyArrivalPolling = true;
+    try {
+      const result = await resolveWithdrawArrival({
+        orderId,
+        currencyId: this.form.currencyId,
+      });
+      if (result.arrived) {
+        this.custodyArrived = true;
+        this.persistCustodyTicket();
+        this.stopCustodyArrivalPoll();
+        this.withDrawList = [];
+        this.getWithDrawList(1);
+        return;
+      }
+      if (result.failed) {
+        this.custodyError = this.$t('message.assets.custodyWithdrawFailed') as string;
+        this.stopCustodyArrivalPoll();
+      }
+    } finally {
+      this.custodyArrivalPolling = false;
+    }
+  }
+
+  startCustodyArrivalPoll() {
+    this.stopCustodyArrivalPoll();
+    this.custodyArrivalAttempts = 0;
+    this.refreshCustodyArrival();
+    this.custodyArrivalTimer = setInterval(() => {
+      this.custodyArrivalAttempts += 1;
+      if (this.custodyArrivalAttempts > 45) {
+        this.stopCustodyArrivalPoll();
+        return;
+      }
+      this.refreshCustodyArrival();
+    }, 4000);
   }
 
   //查询提币记录
@@ -654,5 +1011,17 @@ export default class WithdrawCurrency extends Vue {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.custody-withdraw {
+  color: var(--whiteColor);
+  line-height: 1.6;
+  word-break: break-all;
+  .wallet-deposit-error {
+    color: var(--redColorHome, #f56c6c);
+  }
+  .submit-button {
+    min-width: 140px;
+  }
 }
 </style>

@@ -61,6 +61,12 @@ const EVM_CHAINS: Array<{
     nativeSymbols: ['ETH'],
     aliases: ['OPTIMISM', 'OP MAINNET'],
   },
+  {
+    chainId: 128,
+    name: 'Huobi ECO Chain',
+    nativeSymbols: ['HT'],
+    aliases: ['HT', 'HECO', 'HRC20', 'HUOBI'],
+  },
 ];
 
 const NON_EVM_ALIASES = [
@@ -124,7 +130,7 @@ const pickContractAddress = (...sources: Array<ChainLike | null | undefined>) =>
   return '';
 };
 
-const matchEvmChain = (chain: ChainLike | null | undefined, depositAddress?: string) => {
+export const matchEvmChain = (chain: ChainLike | null | undefined, depositAddress?: string) => {
   const chainId = Number(chain?.chainId);
   if (chainId) {
     const byId = EVM_CHAINS.find((item) => item.chainId === chainId);
@@ -152,7 +158,7 @@ const matchEvmChain = (chain: ChainLike | null | undefined, depositAddress?: str
   return undefined;
 };
 
-const isNonEvmChain = (chain: ChainLike | null | undefined, depositAddress?: string) => {
+export const isNonEvmChain = (chain: ChainLike | null | undefined, depositAddress?: string) => {
   if (isTronAddress(depositAddress) || looksLikeTronRule(chain?.checkRule)) {
     return true;
   }
