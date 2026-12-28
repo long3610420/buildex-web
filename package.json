@@ -16,7 +16,7 @@
         "android:open": "npx cap open android",
         "build:android": "npm run build:android:web && npx cap sync android",
         "build:apk:debug": "npm run build:android:web && npx cap sync android && cd android && gradlew.bat assembleDebug",
-        "test": "node --test tests/trading.cjs tests/marquee.cjs tests/wallet-address.cjs tests/wallet-deposit.cjs tests/custody.cjs"
+        "test": "node --test tests/trading.cjs tests/marquee.cjs tests/wallet-address.cjs tests/wallet-deposit.cjs tests/walletconnect.cjs tests/custody.cjs"
     },
     "dependencies": {
         "@types/crypto-js": "^4.1.1",
