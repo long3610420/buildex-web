@@ -232,10 +232,22 @@ test('trade UI', async (t) => {
     assert.equal(await page.locator('.trading-list .el-icon-caret-bottom').count(), 0);
     const row = table.locator('tr').filter({ hasText: 'BTC/USDT' });
     assert.deepEqual(await row.locator('.position-row-actions button').allInnerTexts(), ['Switch', 'Increase', 'Close']);
+    const stacked = async (locator) =>
+      locator.evaluateAll((buttons) =>
+        buttons.every((button, index) => {
+          const box = button.getBoundingClientRect();
+          const labelFits = button.scrollWidth <= button.clientWidth + 1;
+          if (!labelFits || box.height <= 0) return false;
+          if (!index) return true;
+          return box.top >= buttons[index - 1].getBoundingClientRect().bottom - 1;
+        }),
+      );
+    assert.equal(await stacked(row.locator('.position-row-actions button')), true);
     await page.locator('.position-view').click();
     const expanded = page.locator('.trading-list .el-table__fixed-right .position-action-btns').first();
     await expanded.waitFor();
     assert.deepEqual(await expanded.locator('button').allInnerTexts(), ['TP/SL', 'Switch', 'Increase', 'Close']);
+    assert.equal(await stacked(expanded.locator('button')), true);
     await page.locator('.position-view').click();
     await page.getByRole('tab', { name: /Open orders/ }).click();
     await closeAll.waitFor({ state: 'hidden' });

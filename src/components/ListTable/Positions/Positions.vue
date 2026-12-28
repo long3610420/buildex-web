@@ -285,7 +285,7 @@
           fixed="right"
           header-align="center"
           :label="$t('message.contract.action')"
-          :width="locale === 'en-US' ? 220 : 196"
+          :width="locale === 'en-US' ? 148 : 112"
         >
           <template slot-scope="scope">
             <div v-if="rowProfit(scope.row) != null" class="position-action-btns">
@@ -954,23 +954,20 @@ export default class Positions extends Vue {
 .positions-panel.is-futures .position-close-all {
   right: 36px;
 }
-.position-row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-}
+.position-row-actions,
 .position-action-btns {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   gap: 6px;
-  padding: 4px 0;
-  .grayBtn {
-    margin: 0 !important;
-  }
+}
+.position-row-actions button,
+.position-action-btns .grayBtn {
+  width: 100%;
+  margin: 0 !important;
+  white-space: nowrap;
 }
 @media (max-width: 1024px) {
   .position-close-all,
