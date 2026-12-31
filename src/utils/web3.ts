@@ -27,7 +27,7 @@ const heco: Chain = {
 // }
 
 const SUPPORTED_CHAINS = [arbitrum, mainnet, polygon, bsc, optimism, heco];
-const DEFAULT_PROJECT_ID = '35e7fa9843a9d13142b1845ec5e59f02';
+const DEFAULT_PROJECT_ID = '58f892c9cd197dd04ef08828a27fb544';
 const W3M_PROJECT_ID = process.env.VUE_APP_WALLETCONNECT_PROJECT_ID || DEFAULT_PROJECT_ID;
 
 type Web3ModalContext = {
